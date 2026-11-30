@@ -1,27 +1,34 @@
 # Test Report
 
-**Updated:** 2026-11-29
+**Updated:** 2026-11-29  
+**Playtest:** v0.0.1.127 @ https://www.reddit.com/r/reality_files_dev/?playtest=reality-files  
+**Git:** `b107c84`
 
 ## Automated
 
 | Command | Result |
 | --- | --- |
-| `npm run test:unit` | **19/19 pass** (Case 001 + Case 002 E5 gates, 7-case registry) |
+| `npm run test:unit` | **24/24 pass** (E5 gates for Cases 001–007) |
 | `npm run test:types` | pass |
 | `npm run lint` | pass |
 | `npm run build` | pass |
 
-## Case 001 simulation assertions
+## Simulation E5 assertions
 
-- E5 is **not** awarded after a single chamber mode record.
-- E5 **is** awarded after directional + diffuse records.
-- Reset clears chamber flags but keeps verified E5.
+- Case 001: E5 only after directional + diffuse chamber records; reset keeps E5.
+- Case 002: E5 after faulty + reference clock replays.
+- Case 003: E5 after linked + isolated lamp runs.
+- Case 004: E5 after marker check + raw overlay record.
+- Case 005: E5 after buffer on/off observations.
+- Case 006: E5 after ACB source on + isolated observations.
+- Case 007: E5 after ≥3 ticks in faulty and corrected routing (ensure merges defaults over empty `experimentState`).
 
 ## Manual / platform
 
 | Check | Status |
 | --- | --- |
 | Reddit Case 002 classic solve | Previously verified (1000/1000) |
-| Reddit Case 001 Canvas slice | Pending (not today’s UTC case) |
-| Keyboard-only Case 001 | Pending live |
-| Mobile 375 CSS px | Pending |
+| Devvit playtest install | **v0.0.1.127** on `r/reality_files_dev` |
+| Practice loader 001–007 (signed-in) | Open playtest URL as approved member |
+| Second-account Reality Signal | Deferred |
+| Mobile Reddit app | Deferred |

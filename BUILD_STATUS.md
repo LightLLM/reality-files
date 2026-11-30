@@ -6,8 +6,8 @@
 **Spec:** Game Design Bible V4.0  
 **GitHub:** https://github.com/LightLLM/reality-files  
 **Playtest:** https://www.reddit.com/r/reality_files_dev/?playtest=reality-files  
-**Live playtest version:** v0.0.1.123+ (auto-rebuild on save)  
-**Commit:** follow-up after `293c651`
+**Live playtest version:** v0.0.1.127  
+**Commit:** `b107c84`
 
 ## Verified automated
 
