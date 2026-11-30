@@ -49,7 +49,10 @@ function ensure(session: SessionState): SessionState {
     phase: session.phase ?? 'briefing',
     verifiedObservations: session.verifiedObservations ?? [],
     completedExperiments: session.completedExperiments ?? [],
-    experimentState: (session.experimentState as Case003ExperimentState | undefined) ?? def(),
+    experimentState: {
+      ...def(),
+      ...(session.experimentState as Case003ExperimentState | undefined),
+    },
     lastMessage: session.lastMessage ?? null,
   };
 }
