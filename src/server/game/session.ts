@@ -44,6 +44,12 @@ export function createSession(caseId: string, dateKey: string): SessionState {
     contributed: false,
     score: 0,
     attemptNumber: 0,
+    revision: 0,
+    phase: 'briefing',
+    verifiedObservations: [],
+    completedExperiments: [],
+    experimentState: {},
+    lastMessage: null,
   };
 }
 

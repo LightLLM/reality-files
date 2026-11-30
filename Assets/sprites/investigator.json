@@ -1,0 +1,18 @@
+{
+  "meta": {
+    "name": "investigator",
+    "logicalFrame": { "w": 32, "h": 48 },
+    "anchor": { "x": 0.5, "y": 1 },
+    "status": "pending-normalization",
+    "source": "Assets/Neon Sci-Fi Pixel Art Asset Atlas-3.png",
+    "notes": "Concept atlas is labeled/mixed-scale. Runtime currently uses Canvas proxy sprite. Replace frames after verified crops."
+  },
+  "textures": {
+    "previewBust": "/sprites/hero-bust.png",
+    "idleStrip": "/sprites/idle-strip.png"
+  },
+  "frames": {
+    "idle.south.0": { "texture": "idleStrip", "placeholder": true },
+    "walk.east.0": { "texture": "idleStrip", "placeholder": true }
+  }
+}

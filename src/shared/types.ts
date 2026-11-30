@@ -74,6 +74,13 @@ export type SessionState = {
   contributed: boolean;
   score: number;
   attemptNumber: number;
+  /** V4 interactive simulation fields (optional for legacy sessions). */
+  revision?: number;
+  phase?: import('./simulation.js').InvestigationPhase;
+  verifiedObservations?: string[];
+  completedExperiments?: string[];
+  experimentState?: import('./simulation.js').SimulationExperimentState;
+  lastMessage?: string | null;
 };
 
 export type ScoreBreakdown = {

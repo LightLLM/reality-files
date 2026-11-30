@@ -11,11 +11,18 @@
   </head>
   <body>
     <main class="splash" id="splash">
+      <div class="splash__sky" aria-hidden="true"></div>
       <header class="splash__brand">
         <p class="splash__studio">Telbises Studios</p>
         <p class="splash__product">PARADOX · Reality Files</p>
       </header>
-      <div class="splash__art" id="cover" role="img" aria-label="Daily case cover"></div>
+
+      <div class="splash__hero">
+        <div class="splash__portrait" aria-hidden="true"></div>
+        <div class="splash__actor" id="hero-actor" aria-hidden="true"></div>
+        <div class="splash__art" id="cover" role="img" aria-label="Daily case cover"></div>
+      </div>
+
       <div class="splash__meta">
         <div class="splash__meta-row">
           <p class="splash__episode" id="episode">CASE —</p>
@@ -24,23 +31,28 @@
         <h1 class="splash__title" id="title">Loading mystery…</h1>
         <p class="splash__hook" id="hook">Opening today’s Reality Archive file.</p>
       </div>
-      <div class="splash__signal" aria-live="polite">
-        <div class="splash__signal-label">
-          <span>Reality Signal</span>
-          <span id="signal-label">Detecting…</span>
+
+      <div class="splash__hud" aria-live="polite">
+        <div class="splash__hud-face" aria-hidden="true"></div>
+        <div class="splash__hud-bars">
+          <div class="splash__signal-label">
+            <span>Reality Signal</span>
+            <span id="signal-label">Detecting…</span>
+          </div>
+          <div
+            class="splash__bar"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+            id="signal-bar"
+          >
+            <div class="splash__bar-fill" id="signal-fill"></div>
+          </div>
+          <p class="splash__signal-count" id="signal-count">0 / 0 investigators</p>
         </div>
-        <div
-          class="splash__bar"
-          role="progressbar"
-          aria-valuemin="0"
-          aria-valuemax="100"
-          aria-valuenow="0"
-          id="signal-bar"
-        >
-          <div class="splash__bar-fill" id="signal-fill"></div>
-        </div>
-        <p class="splash__signal-count" id="signal-count">0 / 0 investigators</p>
       </div>
+
       <button class="splash__cta" id="start-button" type="button">
         Start investigation
       </button>

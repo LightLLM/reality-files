@@ -13,9 +13,12 @@
   <body>
     <div id="app" class="app">
       <header class="topbar">
-        <div>
-          <p class="eyebrow" id="top-episode">CASE ---</p>
-          <h1 class="top-title" id="top-title">Investigation Board</h1>
+        <div class="topbar__identity">
+          <div class="topbar__face" aria-hidden="true"></div>
+          <div>
+            <p class="eyebrow" id="top-episode">CASE ---</p>
+            <h1 class="top-title" id="top-title">Investigation Board</h1>
+          </div>
         </div>
         <div class="attempts" aria-label="Attempts remaining">
           <span class="attempts__label">Attempts</span>
@@ -44,22 +47,120 @@
               <button class="coach__skip" id="coach-skip" type="button">Skip</button>
             </div>
           </div>
-          <div class="evidence-grid" id="evidence-grid" role="list"></div>
-          <p class="hint" id="selection-hint">Select two evidence cards, then open Deduce.</p>
-          <div class="connection" id="connection" hidden>
-            <div class="connection__card" id="connection-a-wrap">
-              <div class="connection__thumb" id="connection-a-art"></div>
-              <span id="connection-a"></span>
-            </div>
-            <svg class="connection__cord" viewBox="0 0 64 24" aria-hidden="true">
-              <path d="M2 12 C18 2, 46 22, 62 12" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/>
-            </svg>
-            <div class="connection__card" id="connection-b-wrap">
-              <div class="connection__thumb" id="connection-b-art"></div>
-              <span id="connection-b"></span>
-            </div>
+
+          <div class="sim__practice" id="practice-bar">
+            <label class="sim__practice-label" for="practice-episode">Interactive practice</label>
+            <select id="practice-episode" class="sim__practice-select" aria-label="Load practice episode">
+              <option value="">Today’s case</option>
+              <option value="1">001 Shadows</option>
+              <option value="2">002 Train</option>
+              <option value="3">003 Museum</option>
+              <option value="4">004 Room</option>
+              <option value="5">005 Signal</option>
+              <option value="6">006 Lighthouse</option>
+              <option value="7">007 Clock</option>
+            </select>
+            <button class="sim__btn" id="practice-load" type="button">Load</button>
           </div>
-          <p class="soft-hint" id="soft-hint" hidden></p>
+
+          <div id="sim-root" class="sim" hidden>
+            <p class="sim__objective" id="sim-objective"></p>
+            <div class="sim__canvas-wrap">
+              <canvas id="sim-canvas" width="512" height="384" aria-label="Investigation scene"></canvas>
+            </div>
+            <div class="sim__controls">
+              <button class="sim__btn" id="sim-interact" type="button">Interact nearby (E)</button>
+              <button class="sim__btn" id="sim-notebook" type="button">Notebook</button>
+              <button class="sim__btn" id="sim-deduce" type="button" disabled>Deduce</button>
+            </div>
+            <div class="sim__chamber" id="exp-lighting" hidden>
+              <p class="sim__chamber-title">Lighting chamber</p>
+              <div class="sim__chamber-row">
+                <button class="sim__btn" data-action='{"type":"SET_CHAMBER_LIGHT_MODE","mode":"directional"}' type="button">Directional</button>
+                <button class="sim__btn" data-action='{"type":"SET_CHAMBER_LIGHT_MODE","mode":"diffuse"}' type="button">Diffuse</button>
+                <button class="sim__btn primary" data-action='{"type":"RECORD_CHAMBER_OBSERVATION"}' type="button">Record</button>
+                <button class="sim__btn" data-action='{"type":"RESET_EXPERIMENT"}' type="button">Reset</button>
+              </div>
+            </div>
+            <div class="sim__chamber" id="exp-clock" hidden>
+              <p class="sim__chamber-title">Display replay</p>
+              <div class="sim__chamber-row">
+                <button class="sim__btn" data-action='{"type":"SET_CLOCK_MODE","mode":"faulty"}' type="button">Faulty display</button>
+                <button class="sim__btn" data-action='{"type":"SET_CLOCK_MODE","mode":"reference"}' type="button">Reference</button>
+                <button class="sim__btn primary" data-action='{"type":"RECORD_CLOCK_OBSERVATION"}' type="button">Record</button>
+                <button class="sim__btn" data-action='{"type":"RESET_EXPERIMENT"}' type="button">Reset</button>
+              </div>
+            </div>
+            <div class="sim__chamber" id="exp-lamp" hidden>
+              <p class="sim__chamber-title">Lamp link test</p>
+              <div class="sim__chamber-row">
+                <button class="sim__btn" data-action='{"type":"SET_LAMP_LINK","mode":"linked"}' type="button">Linked</button>
+                <button class="sim__btn" data-action='{"type":"SET_LAMP_LINK","mode":"isolated"}' type="button">Isolated</button>
+                <button class="sim__btn" data-action='{"type":"SET_MANUAL_COLOR","color":"amber"}' type="button">Manual amber</button>
+                <button class="sim__btn primary" data-action='{"type":"RECORD_LAMP_OBSERVATION"}' type="button">Record</button>
+              </div>
+            </div>
+            <div class="sim__chamber" id="exp-marker" hidden>
+              <p class="sim__chamber-title">Marker + overlay</p>
+              <div class="sim__chamber-row">
+                <button class="sim__btn" data-action='{"type":"SET_ENTRANCE","entrance":"A"}' type="button">Entrance A</button>
+                <button class="sim__btn" data-action='{"type":"SET_ENTRANCE","entrance":"B"}' type="button">Entrance B</button>
+                <button class="sim__btn" data-action='{"type":"PLACE_MARKER"}' type="button">Place marker</button>
+                <button class="sim__btn" data-action='{"type":"CHECK_MARKER"}' type="button">Check other door</button>
+                <button class="sim__btn" data-action='{"type":"SET_MAP_OVERLAY","overlay":"raw"}' type="button">Raw overlay</button>
+                <button class="sim__btn primary" data-action='{"type":"RECORD_MAP_OBSERVATION"}' type="button">Record</button>
+              </div>
+            </div>
+            <div class="sim__chamber" id="exp-buffer" hidden>
+              <p class="sim__chamber-title">Loopback buffer</p>
+              <div class="sim__chamber-row">
+                <button class="sim__btn" data-action='{"type":"SET_BUFFER","enabled":true}' type="button">Buffer on</button>
+                <button class="sim__btn" data-action='{"type":"SET_BUFFER","enabled":false}' type="button">Buffer off</button>
+                <button class="sim__btn" data-action='{"type":"SEND_TEST_CODE"}' type="button">Send code</button>
+                <button class="sim__btn primary" data-action='{"type":"RECORD_BUFFER_OBSERVATION"}' type="button">Record</button>
+              </div>
+            </div>
+            <div class="sim__chamber" id="exp-relay" hidden>
+              <p class="sim__chamber-title">Relay routing</p>
+              <div class="sim__chamber-row">
+                <button class="sim__btn" data-action='{"type":"SET_RELAY_ROUTE","route":"ACB"}' type="button">Route A→C→B</button>
+                <button class="sim__btn" data-action='{"type":"SET_RELAY_ROUTE","route":"ABC"}' type="button">Route A→B→C</button>
+                <button class="sim__btn" data-action='{"type":"SET_SOURCE","online":false}' type="button">Isolate source</button>
+                <button class="sim__btn" data-action='{"type":"SET_SOURCE","online":true}' type="button">Restore source</button>
+                <button class="sim__btn primary" data-action='{"type":"RECORD_RELAY_OBSERVATION"}' type="button">Record</button>
+              </div>
+            </div>
+            <div class="sim__chamber" id="exp-routing" hidden>
+              <p class="sim__chamber-title">Diagnostic routing</p>
+              <div class="sim__chamber-row">
+                <button class="sim__btn" data-action='{"type":"SET_CLOCK_ROUTING","routing":"faulty"}' type="button">Faulty route</button>
+                <button class="sim__btn" data-action='{"type":"SET_CLOCK_ROUTING","routing":"corrected"}' type="button">Corrected</button>
+                <button class="sim__btn" data-action='{"type":"ADVANCE_TICK"}' type="button">Advance tick</button>
+                <button class="sim__btn primary" data-action='{"type":"RECORD_ROUTING_OBSERVATION"}' type="button">Record</button>
+              </div>
+            </div>
+            <ul class="sim__stations" id="sim-stations" aria-label="Accessible stations"></ul>
+            <p class="sim__log" id="sim-log" role="status" aria-live="polite"></p>
+          </div>
+
+          <div id="classic-board">
+            <div class="evidence-grid" id="evidence-grid" role="list"></div>
+            <p class="hint" id="selection-hint">Select two evidence cards, then open Deduce.</p>
+            <div class="connection" id="connection" hidden>
+              <div class="connection__card" id="connection-a-wrap">
+                <div class="connection__thumb" id="connection-a-art"></div>
+                <span id="connection-a"></span>
+              </div>
+              <svg class="connection__cord" viewBox="0 0 64 24" aria-hidden="true">
+                <path d="M2 12 C18 2, 46 22, 62 12" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/>
+              </svg>
+              <div class="connection__card" id="connection-b-wrap">
+                <div class="connection__thumb" id="connection-b-art"></div>
+                <span id="connection-b"></span>
+              </div>
+            </div>
+            <p class="soft-hint" id="soft-hint" hidden></p>
+          </div>
         </section>
 
         <section class="screen" id="screen-inspect" aria-label="Evidence inspector" hidden>
@@ -84,6 +185,13 @@
           <h2 id="result-headline">Case pending</h2>
           <p class="lede" id="result-score"></p>
           <div class="score-breakdown" id="score-breakdown" hidden></div>
+          <div class="result-dialogue" id="result-dialogue" hidden>
+            <div class="result-dialogue__face" aria-hidden="true"></div>
+            <div class="result-dialogue__bubble">
+              <p class="result-dialogue__name">Investigator</p>
+              <p id="result-dialogue-text"></p>
+            </div>
+          </div>
           <ol class="reconstruction" id="reconstruction"></ol>
           <div class="panel" id="result-explanation"></div>
           <div class="panel" id="result-alternatives"></div>

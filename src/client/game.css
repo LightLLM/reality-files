@@ -1,14 +1,16 @@
 :root {
-  --bg: #0b1020;
-  --panel: #151e30;
+  --bg: #070b16;
+  --panel: #121a2c;
   --teal: #2dd4bf;
   --violet: #818cf8;
   --amber: #fbbf24;
   --text: #f1f5f9;
   --muted: #94a3b8;
   --danger: #fb7185;
+  --neon: #38bdf8;
   --font: "Segoe UI", "Trebuchet MS", "Helvetica Neue", sans-serif;
   --mono: "Cascadia Mono", "Consolas", "Courier New", monospace;
+  --pixel: pixelated;
 }
 
 * {
@@ -28,9 +30,11 @@ body {
   min-height: 100vh;
   padding: 12px 12px 28px;
   background:
+    linear-gradient(180deg, rgba(7, 11, 22, 0.55), rgba(7, 11, 22, 0.92)),
+    url("/sprites/bg-skyline.png") center top / 140% auto no-repeat,
     radial-gradient(ellipse at top left, rgba(45, 212, 191, 0.12), transparent 40%),
-    radial-gradient(ellipse at top right, rgba(129, 140, 248, 0.12), transparent 35%),
     var(--bg);
+  image-rendering: var(--pixel);
 }
 
 .topbar {
@@ -38,6 +42,23 @@ body {
   justify-content: space-between;
   gap: 12px;
   align-items: start;
+}
+
+.topbar__identity {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+}
+
+.topbar__face {
+  width: 52px;
+  height: 52px;
+  flex: 0 0 auto;
+  border: 2px solid rgba(56, 189, 248, 0.55);
+  background: url("/sprites/hero-bust.png") left top / 170% auto no-repeat;
+  image-rendering: var(--pixel);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.25);
 }
 
 .eyebrow {
@@ -92,19 +113,22 @@ body {
 
 .tab {
   min-height: 44px;
-  border: 1px solid rgba(148, 163, 184, 0.3);
-  background: transparent;
+  border: 2px solid rgba(56, 189, 248, 0.35);
+  background: rgba(7, 11, 22, 0.75);
   color: var(--muted);
   font-family: var(--mono);
   font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   cursor: pointer;
 }
 
 .tab.is-active,
 .tab:focus-visible {
-  color: var(--bg);
-  background: var(--teal);
+  color: #ecfeff;
+  background: linear-gradient(180deg, rgba(45, 212, 191, 0.35), rgba(45, 212, 191, 0.12));
   border-color: var(--teal);
+  box-shadow: 0 0 10px rgba(45, 212, 191, 0.35);
   outline: none;
 }
 
@@ -136,13 +160,24 @@ body {
 
 .evidence {
   text-align: left;
-  border: 1px solid rgba(45, 212, 191, 0.28);
-  background: var(--panel);
+  border: 2px solid rgba(56, 189, 248, 0.35);
+  background: rgba(18, 26, 44, 0.92);
   color: var(--text);
   padding: 0;
   cursor: pointer;
   min-height: 44px;
   overflow: hidden;
+  position: relative;
+}
+
+.evidence__icon {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 40px;
+  height: 40px;
+  z-index: 2;
+  filter: drop-shadow(0 0 4px rgba(0, 0, 0, 0.8));
 }
 
 .evidence.is-selected {
@@ -179,6 +214,140 @@ body {
   margin: 6px 0 0;
   color: var(--muted);
   font-size: 0.85rem;
+}
+
+.sim__practice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin: 0 0 10px;
+  padding: 8px;
+  border: 1px solid rgba(129, 140, 248, 0.35);
+  background: rgba(129, 140, 248, 0.08);
+}
+
+.sim__practice-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--violet);
+}
+
+.sim__practice-select {
+  min-height: 40px;
+  background: #070b16;
+  color: var(--text);
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  padding: 0 8px;
+}
+
+.sim {
+  margin-bottom: 12px;
+}
+
+@media (max-width: 430px) {
+  .app {
+    padding: 8px 8px 20px;
+  }
+
+  .tabs {
+    gap: 4px;
+  }
+
+  .tab {
+    font-size: 10px;
+    min-height: 40px;
+    padding: 0 2px;
+  }
+
+  .sim__chamber-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.sim__objective {
+  margin: 0 0 8px;
+  color: var(--amber);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.sim__canvas-wrap {
+  display: flex;
+  justify-content: center;
+  border: 2px solid rgba(56, 189, 248, 0.4);
+  background: #070b16;
+  overflow: auto;
+}
+
+#sim-canvas {
+  display: block;
+  image-rendering: pixelated;
+  cursor: pointer;
+}
+
+.sim__controls,
+.sim__chamber-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.sim__btn {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 2px solid rgba(56, 189, 248, 0.45);
+  background: rgba(7, 11, 22, 0.9);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.sim__btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.sim__chamber {
+  margin-top: 8px;
+  padding: 10px;
+  border: 2px solid rgba(45, 212, 191, 0.4);
+  background: rgba(15, 118, 110, 0.12);
+}
+
+.sim__chamber-title {
+  margin: 0 0 6px;
+  font-family: var(--mono);
+  color: var(--teal);
+  font-size: 12px;
+}
+
+.sim__stations {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0;
+  display: grid;
+  gap: 6px;
+}
+
+.sim__stations button {
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: var(--panel);
+  color: var(--text);
+  padding: 8px 10px;
+  cursor: pointer;
+}
+
+.sim__log {
+  min-height: 1.4em;
+  color: var(--violet);
+  font-size: 0.9rem;
 }
 
 .board-meta {
@@ -382,12 +551,17 @@ body {
   margin-top: 12px;
   min-height: 48px;
   width: 100%;
-  border: 0;
-  background: var(--teal);
-  color: #042f2e;
-  font-weight: 700;
+  border: 2px solid #4ade80;
+  background:
+    linear-gradient(180deg, rgba(74, 222, 128, 0.28), rgba(74, 222, 128, 0.08)),
+    #0b1a12;
+  color: #ecfdf5;
+  font-weight: 800;
   font-size: 1rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
   cursor: pointer;
+  box-shadow: 0 0 12px rgba(74, 222, 128, 0.3);
 }
 
 .primary:disabled {
@@ -445,9 +619,44 @@ body {
 .panel {
   margin-top: 12px;
   padding: 12px;
-  background: var(--panel);
-  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(18, 26, 44, 0.94);
+  border: 2px solid rgba(56, 189, 248, 0.4);
   line-height: 1.45;
+  box-shadow: inset 0 0 0 1px rgba(129, 140, 248, 0.15);
+}
+
+.result-dialogue {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 10px;
+  align-items: start;
+  margin: 10px 0 4px;
+}
+
+.result-dialogue__face {
+  width: 72px;
+  height: 72px;
+  border: 2px solid rgba(56, 189, 248, 0.55);
+  background: url("/sprites/hero-bust.png") left top / 170% auto no-repeat;
+  image-rendering: var(--pixel);
+}
+
+.result-dialogue__bubble {
+  border: 2px solid rgba(56, 189, 248, 0.45);
+  background: rgba(7, 11, 22, 0.9);
+  padding: 10px 12px;
+  min-height: 72px;
+}
+
+.result-dialogue__name {
+  display: inline-block;
+  margin: 0 0 6px;
+  padding: 2px 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: #e9d5ff;
+  background: #4c1d95;
+  border: 1px solid #a78bfa;
 }
 
 .reconstruction {

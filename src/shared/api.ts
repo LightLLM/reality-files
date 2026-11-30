@@ -107,3 +107,19 @@ export type ShareResponse = {
   status: 'ok';
   shareText: string;
 };
+
+export type {
+  GameActionRequest,
+  GameActionResponse,
+} from './simulation.js';
+
+export type SimulationBootstrapResponse = {
+  status: 'ok';
+  session: import('./types.js').SessionState;
+  simulation: import('./simulation.js').SimulationSessionView;
+  scene: import('./simulation.js').PublicScene | null;
+  community: import('./types.js').CommunityProgress;
+  case: import('./types.js').PublicCase | null;
+  profile: import('./types.js').PlayerProfile;
+  practiceEpisodes?: number[];
+};

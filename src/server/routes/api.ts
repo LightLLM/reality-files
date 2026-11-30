@@ -9,6 +9,9 @@ import type {
   PinEvidenceRequest,
   PinEvidenceResponse,
   ProfileResponse,
+  SimulationBootstrapResponse,
+  GameActionRequest,
+  GameActionResponse,
   ResultResponse,
   ShareResponse,
   StartResponse,
@@ -30,6 +33,12 @@ import {
 import { loadPlayerProfile } from '../persistence/player.js';
 import { loadSession } from '../game/session.js';
 import { getPrivateCaseById } from '../content/library.js';
+import {
+  applyGameAction,
+  getSimulationPayload,
+  listSimulationCaseIds,
+  startPracticeEpisode,
+} from '../game/simulation/service.js';
 
 export const api = new Hono();
 
@@ -86,6 +95,98 @@ api.post('/game/evidence', async (c) => {
   }
 
   return c.json<InspectEvidenceResponse>({ status: 'ok', ...result });
+});
+
+api.get('/game/simulation', async (c) => {
+  const identity = await resolveIdentity();
+  if (!identity) {
+    return c.json<ErrorResponse>(
+      { status: 'error', message: 'Reddit identity required.' },
+      401
+    );
+  }
+
+  const result = await getSimulationPayload(identity);
+  if ('error' in result) {
+    return c.json<ErrorResponse>({ status: 'error', message: result.error }, 400);
+  }
+
+  const today = await getTodayPayload(identity);
+  return c.json<SimulationBootstrapResponse>({
+    status: 'ok',
+    session: result.session,
+    simulation: result.simulation,
+    scene: result.scene,
+    community: result.community,
+    case: result.casePublic ?? today.case,
+    profile: today.profile,
+    practiceEpisodes: listSimulationCaseIds().map((_, index) => index + 1),
+  });
+});
+
+api.post('/game/practice', async (c) => {
+  const identity = await resolveIdentity();
+  if (!identity) {
+    return c.json<ErrorResponse>(
+      { status: 'error', message: 'Reddit identity required.' },
+      401
+    );
+  }
+  const body = await c.req.json<{ episode?: number }>();
+  const episode = Number(body?.episode);
+  const result = await startPracticeEpisode(identity, episode);
+  if ('error' in result) {
+    return c.json<ErrorResponse>({ status: 'error', message: result.error }, 400);
+  }
+  const today = await getTodayPayload(identity);
+  return c.json<SimulationBootstrapResponse>({
+    status: 'ok',
+    session: result.session,
+    simulation: result.simulation,
+    scene: result.scene,
+    community: result.community,
+    case: result.casePublic,
+    profile: today.profile,
+    practiceEpisodes: listSimulationCaseIds().map((_, index) => index + 1),
+  });
+});
+
+api.post('/game/action', async (c) => {
+  const identity = await resolveIdentity();
+  if (!identity) {
+    return c.json<ErrorResponse>(
+      { status: 'error', message: 'Reddit identity required.' },
+      401
+    );
+  }
+
+  const body = await c.req.json<GameActionRequest>();
+  if (!body?.action || typeof body.clientActionId !== 'string') {
+    return c.json<ErrorResponse>(
+      { status: 'error', message: 'action and clientActionId are required.' },
+      400
+    );
+  }
+
+  const result = await applyGameAction(
+    identity,
+    body.action,
+    Number(body.expectedRevision ?? 0)
+  );
+  if ('error' in result) {
+    return c.json<ErrorResponse>({ status: 'error', message: result.error }, 400);
+  }
+
+  return c.json<GameActionResponse>({
+    status: 'ok',
+    revision: result.revision,
+    session: result.session,
+    simulation: result.simulation,
+    scene: result.scene,
+    community: result.community,
+    contributionMessage: result.contributionMessage,
+    toast: result.toast,
+  });
 });
 
 api.post('/game/pins', async (c) => {

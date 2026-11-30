@@ -2,11 +2,20 @@ import { showToast } from '@devvit/web/client';
 import type {
   ArchiveResponse,
   DeductionResponse,
+  GameActionResponse,
   InspectEvidenceResponse,
   ResultResponse,
+  SimulationBootstrapResponse,
   StartResponse,
   TodayResponse,
 } from '../shared/api';
+import type {
+  Case001ExperimentState,
+  GameAction,
+  PublicScene,
+  PublicStation,
+  SimulationSessionView,
+} from '../shared/simulation';
 import type {
   CommunityProgress,
   FeedbackKind,
@@ -16,6 +25,8 @@ import type {
   ScoreBreakdown,
   SessionState,
 } from '../shared/types';
+import { createInvestigationEngine, type EngineHandle } from './game/engine';
+import { iconForKind, iconStyle } from './sprites';
 
 type ScreenId = 'board' | 'inspect' | 'deduce' | 'result' | 'archive';
 
@@ -34,6 +45,8 @@ type AppState = {
   rejectedAlternatives: string[] | null;
   breakdown: ScoreBreakdown | null;
   softHint: string | null;
+  simulation: SimulationSessionView | null;
+  scene: PublicScene | null;
 };
 
 const COACH_STORAGE_KEY = 'reality-files-coach-v1';
@@ -58,7 +71,11 @@ const state: AppState = {
   rejectedAlternatives: null,
   breakdown: null,
   softHint: null,
+  simulation: null,
+  scene: null,
 };
+
+let engine: EngineHandle | null = null;
 
 const topEpisode = document.getElementById('top-episode') as HTMLParagraphElement;
 const topTitle = document.getElementById('top-title') as HTMLHeadingElement;
@@ -92,6 +109,10 @@ const deduceFeedback = document.getElementById('deduce-feedback') as HTMLParagra
 const resultHeadline = document.getElementById('result-headline') as HTMLHeadingElement;
 const resultScore = document.getElementById('result-score') as HTMLParagraphElement;
 const scoreBreakdownEl = document.getElementById('score-breakdown') as HTMLDivElement;
+const resultDialogue = document.getElementById('result-dialogue') as HTMLDivElement;
+const resultDialogueText = document.getElementById(
+  'result-dialogue-text'
+) as HTMLParagraphElement;
 const reconstructionEl = document.getElementById('reconstruction') as HTMLOListElement;
 const resultExplanation = document.getElementById('result-explanation') as HTMLDivElement;
 const resultAlternatives = document.getElementById('result-alternatives') as HTMLDivElement;
@@ -103,6 +124,26 @@ const achievementsEl = document.getElementById('achievements') as HTMLUListEleme
 const profilePanel = document.getElementById('profile-panel') as HTMLDivElement;
 const archiveList = document.getElementById('archive-list') as HTMLUListElement;
 const toastEl = document.getElementById('toast') as HTMLDivElement;
+const simRoot = document.getElementById('sim-root') as HTMLDivElement;
+const classicBoard = document.getElementById('classic-board') as HTMLDivElement;
+const simCanvas = document.getElementById('sim-canvas') as HTMLCanvasElement;
+const simObjective = document.getElementById('sim-objective') as HTMLParagraphElement;
+const simLog = document.getElementById('sim-log') as HTMLParagraphElement;
+const simStations = document.getElementById('sim-stations') as HTMLUListElement;
+const simInteract = document.getElementById('sim-interact') as HTMLButtonElement;
+const simNotebook = document.getElementById('sim-notebook') as HTMLButtonElement;
+const simDeduceBtn = document.getElementById('sim-deduce') as HTMLButtonElement;
+const practiceEpisode = document.getElementById('practice-episode') as HTMLSelectElement;
+const practiceLoad = document.getElementById('practice-load') as HTMLButtonElement;
+const expPanels = {
+  lighting: document.getElementById('exp-lighting') as HTMLDivElement,
+  clock: document.getElementById('exp-clock') as HTMLDivElement,
+  lamp: document.getElementById('exp-lamp') as HTMLDivElement,
+  marker: document.getElementById('exp-marker') as HTMLDivElement,
+  buffer: document.getElementById('exp-buffer') as HTMLDivElement,
+  relay: document.getElementById('exp-relay') as HTMLDivElement,
+  routing: document.getElementById('exp-routing') as HTMLDivElement,
+};
 
 let coachIndex = 0;
 
@@ -294,7 +335,9 @@ function renderBoard(): void {
     button.className = `evidence${inspected ? ' is-inspected' : ''}${selected ? ' is-selected' : ''}`;
     button.setAttribute('role', 'listitem');
     button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    const icon = iconForKind(clue.kind);
     button.innerHTML = `
+      <div class="evidence__icon" style="${iconStyle(icon)}" aria-hidden="true"></div>
       <div class="evidence__art">${clue.visual}</div>
       <div class="evidence__body">
         <p class="evidence__title">${clue.title}</p>
@@ -380,6 +423,7 @@ function renderResult(): void {
     resultHeadline.textContent = 'Investigation in progress';
     resultScore.textContent = 'Submit a deduction to restore reality.';
     renderScoreBreakdown(null);
+    resultDialogue.hidden = true;
     reconstructionEl.innerHTML = '';
     resultExplanation.textContent = '';
     resultAlternatives.textContent = '';
@@ -392,6 +436,11 @@ function renderResult(): void {
     state.session.status === 'solved' ? 'Reality Restored' : 'Investigation Closed';
   resultScore.textContent = `Score ${state.session.score}/1000 · Attempts used ${state.session.attemptNumber}/3 · Streak ${state.profile?.currentStreak ?? 0}`;
   renderScoreBreakdown(state.breakdown);
+  resultDialogue.hidden = false;
+  resultDialogueText.textContent =
+    state.session.status === 'solved'
+      ? 'The readings finally line up. Reality holds — for today.'
+      : 'The archive stays fractured. Come back tomorrow and try again.';
 
   reconstructionEl.innerHTML = '';
   for (const [index, step] of (state.reconstruction ?? []).entries()) {
@@ -473,6 +522,150 @@ async function openInspector(clueId: string): Promise<void> {
   }
 }
 
+async function postAction(action: GameAction): Promise<void> {
+  const response = await fetch('/api/game/action', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      action,
+      clientActionId: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+      expectedRevision: state.session?.revision ?? 0,
+    }),
+  });
+  const data = (await response.json()) as GameActionResponse | { status: 'error'; message: string };
+  if (!('status' in data) || data.status !== 'ok') {
+    const message = 'message' in data ? data.message : 'Action failed.';
+    showLocalToast(message);
+    simLog.textContent = message;
+    return;
+  }
+
+  state.session = data.session;
+  state.simulation = data.simulation;
+  state.community = data.community;
+  simObjective.textContent = data.simulation.objective;
+  simLog.textContent = data.toast ?? data.simulation.lastMessage ?? '';
+  engine?.setMessage(data.toast);
+  engine?.setObjective(data.simulation.objective);
+  simDeduceBtn.disabled = !data.simulation.canDeduce;
+  const experiment = data.simulation.experimentState as Case001ExperimentState;
+  if (experiment?.chamberLightMode) {
+    engine?.setChamberPreview(experiment.chamberLightMode);
+  }
+  if (data.contributionMessage) showLocalToast(data.contributionMessage);
+  if (data.toast) showLocalToast(data.toast);
+  renderBoard();
+  renderDeduce();
+}
+
+function showExperimentPanel(panel: keyof typeof expPanels | null | undefined): void {
+  for (const [key, node] of Object.entries(expPanels)) {
+    node.hidden = key !== panel;
+  }
+}
+
+function mountSimulation(scene: PublicScene): void {
+  simRoot.hidden = false;
+  classicBoard.hidden = true;
+  coachEl.hidden = true;
+  showExperimentPanel(scene.experimentPanel);
+  simStations.innerHTML = '';
+  for (const station of scene.stations) {
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = `${station.label} — ${station.hint}`;
+    button.addEventListener('click', () => {
+      if (station.kind === 'experiment') showExperimentPanel(scene.experimentPanel);
+      void postAction({ type: 'INSPECT_STATION', stationId: station.id });
+    });
+    item.appendChild(button);
+    simStations.appendChild(item);
+  }
+
+  engine?.destroy();
+  engine = createInvestigationEngine(simCanvas, scene, {
+    onInteract: (station: PublicStation) => {
+      if (station.kind === 'experiment') showExperimentPanel(scene.experimentPanel);
+      void postAction({ type: 'INSPECT_STATION', stationId: station.id });
+    },
+    onObjective: (text) => {
+      simObjective.textContent = text;
+    },
+  });
+
+  simInteract.onclick = () => {
+    const first = scene.stations[0];
+    if (first) void postAction({ type: 'INSPECT_STATION', stationId: first.id });
+  };
+  simNotebook.onclick = () => {
+    showLocalToast(
+      `Notebook: ${(state.simulation?.verifiedObservations ?? []).join(', ') || 'empty'}`
+    );
+  };
+  simDeduceBtn.onclick = () => {
+    void postAction({ type: 'OPEN_DEDUCE' });
+    // Auto-select inspected clues into pin slots when possible
+    const inspected = state.session?.inspectedClueIds ?? [];
+    if (inspected.length >= 2) {
+      state.selectedClueIds = [inspected[0]!, inspected[1]!];
+    }
+    showScreen('deduce');
+    renderDeduce();
+  };
+
+  document.querySelectorAll('[data-action]').forEach((node) => {
+    const button = node as HTMLButtonElement;
+    button.onclick = () => {
+      try {
+        const action = JSON.parse(button.dataset.action ?? '{}') as GameAction;
+        void postAction(action);
+      } catch (error) {
+        console.error(error);
+      }
+    };
+  });
+}
+
+async function loadPractice(episode: number): Promise<void> {
+  const response = await fetch('/api/game/practice', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ episode }),
+  });
+  const data = (await response.json()) as SimulationBootstrapResponse | { status: 'error'; message: string };
+  if (!('status' in data) || data.status !== 'ok' || !data.scene) {
+    showLocalToast('message' in data ? data.message : 'Practice load failed.');
+    return;
+  }
+  state.session = data.session;
+  state.simulation = data.simulation;
+  state.scene = data.scene;
+  state.caseData = data.case;
+  state.community = data.community;
+  state.profile = data.profile;
+  state.selectedClueIds = [];
+  topEpisode.textContent = `CASE ${String(data.scene.episode).padStart(3, '0')}`;
+  topTitle.textContent = data.scene.title;
+  boardIntro.textContent = data.scene.briefing;
+  mountSimulation(data.scene);
+  simDeduceBtn.disabled = !data.simulation.canDeduce;
+  simObjective.textContent = data.simulation.objective;
+  renderBoard();
+  renderDeduce();
+  showScreen('board');
+  showLocalToast(`Practice Case ${String(episode).padStart(3, '0')} loaded.`);
+}
+
+practiceLoad.addEventListener('click', () => {
+  const episode = Number(practiceEpisode.value);
+  if (!episode) {
+    void bootstrap();
+    return;
+  }
+  void loadPractice(episode);
+});
+
 async function bootstrap(): Promise<void> {
   const todayResponse = await fetch('/api/game/today');
   const today = (await todayResponse.json()) as TodayResponse;
@@ -502,6 +695,35 @@ async function bootstrap(): Promise<void> {
       state.caseData = start.case;
       state.community = start.community;
     }
+  }
+
+  // V4 interactive simulation when a scene exists (Case 001 today).
+  try {
+    const simResponse = await fetch('/api/game/simulation');
+    if (simResponse.ok) {
+      const sim = (await simResponse.json()) as SimulationBootstrapResponse;
+      if (sim.status === 'ok' && sim.scene) {
+        state.session = sim.session;
+        state.simulation = sim.simulation;
+        state.scene = sim.scene;
+        state.community = sim.community;
+        if (sim.case) state.caseData = sim.case;
+        boardIntro.textContent = sim.scene.briefing;
+        mountSimulation(sim.scene);
+        if (sim.simulation.phase === 'briefing') {
+          void postAction({ type: 'DISMISS_BRIEFING' });
+        }
+        simDeduceBtn.disabled = !sim.simulation.canDeduce;
+        simObjective.textContent = sim.simulation.objective;
+      } else {
+        simRoot.hidden = true;
+        classicBoard.hidden = false;
+      }
+    }
+  } catch (error) {
+    console.error(error);
+    simRoot.hidden = true;
+    classicBoard.hidden = false;
   }
 
   renderBoard();
