@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, width=device-width, height=device-height, user-scalable=0"
+    />
+    <title>PARADOX: Reality Files</title>
+    <link rel="stylesheet" href="splash.css" />
+  </head>
+  <body>
+    <main class="splash" id="splash">
+      <header class="splash__brand">
+        <p class="splash__studio">Telbises Studios</p>
+        <p class="splash__product">PARADOX · Reality Files</p>
+      </header>
+      <div class="splash__art" id="cover" role="img" aria-label="Daily case cover"></div>
+      <div class="splash__meta">
+        <div class="splash__meta-row">
+          <p class="splash__episode" id="episode">CASE —</p>
+          <p class="splash__streak" id="streak-chip" hidden>Streak 0</p>
+        </div>
+        <h1 class="splash__title" id="title">Loading mystery…</h1>
+        <p class="splash__hook" id="hook">Opening today’s Reality Archive file.</p>
+      </div>
+      <div class="splash__signal" aria-live="polite">
+        <div class="splash__signal-label">
+          <span>Reality Signal</span>
+          <span id="signal-label">Detecting…</span>
+        </div>
+        <div
+          class="splash__bar"
+          role="progressbar"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+          id="signal-bar"
+        >
+          <div class="splash__bar-fill" id="signal-fill"></div>
+        </div>
+        <p class="splash__signal-count" id="signal-count">0 / 0 investigators</p>
+      </div>
+      <button class="splash__cta" id="start-button" type="button">
+        Start investigation
+      </button>
+    </main>
+    <script type="module" src="splash.ts" defer></script>
+  </body>
+</html>

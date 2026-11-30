@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, width=device-width, height=device-height, user-scalable=0"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>PARADOX Investigation</title>
+    <link rel="stylesheet" href="game.css" />
+  </head>
+  <body>
+    <div id="app" class="app">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="top-episode">CASE ---</p>
+          <h1 class="top-title" id="top-title">Investigation Board</h1>
+        </div>
+        <div class="attempts" aria-label="Attempts remaining">
+          <span class="attempts__label">Attempts</span>
+          <div class="attempts__dots" id="attempt-dots"></div>
+        </div>
+      </header>
+
+      <nav class="tabs" aria-label="Investigation stages">
+        <button class="tab is-active" data-screen="board" type="button">Board</button>
+        <button class="tab" data-screen="deduce" type="button">Deduce</button>
+        <button class="tab" data-screen="result" type="button">Result</button>
+        <button class="tab" data-screen="archive" type="button">Archive</button>
+      </nav>
+
+      <main class="stage">
+        <section class="screen is-active" id="screen-board" aria-label="Investigation board">
+          <p class="lede" id="board-intro"></p>
+          <div class="board-meta">
+            <div class="signal-chip" id="board-signal"></div>
+            <div class="streak-chip" id="board-streak" hidden></div>
+          </div>
+          <div class="coach" id="coach" hidden>
+            <p class="coach__step" id="coach-step"></p>
+            <div class="coach__actions">
+              <button class="coach__btn" id="coach-next" type="button">Next</button>
+              <button class="coach__skip" id="coach-skip" type="button">Skip</button>
+            </div>
+          </div>
+          <div class="evidence-grid" id="evidence-grid" role="list"></div>
+          <p class="hint" id="selection-hint">Select two evidence cards, then open Deduce.</p>
+          <div class="connection" id="connection" hidden>
+            <div class="connection__card" id="connection-a-wrap">
+              <div class="connection__thumb" id="connection-a-art"></div>
+              <span id="connection-a"></span>
+            </div>
+            <svg class="connection__cord" viewBox="0 0 64 24" aria-hidden="true">
+              <path d="M2 12 C18 2, 46 22, 62 12" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/>
+            </svg>
+            <div class="connection__card" id="connection-b-wrap">
+              <div class="connection__thumb" id="connection-b-art"></div>
+              <span id="connection-b"></span>
+            </div>
+          </div>
+          <p class="soft-hint" id="soft-hint" hidden></p>
+        </section>
+
+        <section class="screen" id="screen-inspect" aria-label="Evidence inspector" hidden>
+          <button class="back" id="inspect-back" type="button">← Back to board</button>
+          <div class="inspect-art" id="inspect-art"></div>
+          <p class="eyebrow" id="inspect-kind"></p>
+          <h2 id="inspect-title"></h2>
+          <p id="inspect-detail"></p>
+          <button class="primary" id="inspect-pin" type="button">Pin to connection</button>
+        </section>
+
+        <section class="screen" id="screen-deduce" aria-label="Deduction chamber" hidden>
+          <h2>Deduction Chamber</h2>
+          <p class="lede">Choose the explanation supported by your evidence pair.</p>
+          <div class="pair-summary" id="deduce-pair"></div>
+          <div class="hypotheses" id="hypotheses" role="radiogroup" aria-label="Candidate explanations"></div>
+          <button class="primary" id="submit-deduction" type="button">Submit deduction</button>
+          <p class="feedback" id="deduce-feedback" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="screen" id="screen-result" aria-label="Case result" hidden>
+          <h2 id="result-headline">Case pending</h2>
+          <p class="lede" id="result-score"></p>
+          <div class="score-breakdown" id="score-breakdown" hidden></div>
+          <ol class="reconstruction" id="reconstruction"></ol>
+          <div class="panel" id="result-explanation"></div>
+          <div class="panel" id="result-alternatives"></div>
+          <div class="panel" id="result-community"></div>
+          <pre class="share" id="share-text"></pre>
+          <div class="actions">
+            <button class="primary" id="copy-share" type="button">Copy spoiler-free result</button>
+            <p class="countdown" id="countdown"></p>
+          </div>
+          <ul class="achievements" id="achievements"></ul>
+        </section>
+
+        <section class="screen" id="screen-archive" aria-label="Reality archive" hidden>
+          <h2>Reality Archive</h2>
+          <p class="lede">Released mysteries and your investigator profile.</p>
+          <div class="panel" id="profile-panel"></div>
+          <ul class="archive-list" id="archive-list"></ul>
+          <div class="panel howto">
+            <h3>How to play</h3>
+            <ol>
+              <li>Inspect five evidence cards.</li>
+              <li>Pin two that support one explanation.</li>
+              <li>Submit in the Deduction Chamber (3 attempts).</li>
+              <li>Help unlock the community supplemental clue.</li>
+            </ol>
+          </div>
+        </section>
+      </main>
+    </div>
+    <div class="toast" id="toast" hidden></div>
+    <script type="module" src="game.ts" defer></script>
+  </body>
+</html>
