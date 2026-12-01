@@ -184,9 +184,10 @@ body {
 .splash__hud-face {
   width: 48px;
   height: 48px;
-  background: url("/sprites/hud-status.png") right center / auto 110% no-repeat;
+  background: url("/sprites/investigator-bust.png") center / cover no-repeat;
   image-rendering: var(--pixel);
   border: 1px solid rgba(56, 189, 248, 0.5);
+  border-radius: 6px;
 }
 
 .splash__signal-label {

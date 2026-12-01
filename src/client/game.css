@@ -28,6 +28,8 @@ body {
 
 .app {
   min-height: 100vh;
+  max-width: 100%;
+  overflow-x: hidden;
   padding: 12px 12px 28px;
   background:
     linear-gradient(180deg, rgba(7, 11, 22, 0.55), rgba(7, 11, 22, 0.92)),
@@ -56,7 +58,7 @@ body {
   height: 52px;
   flex: 0 0 auto;
   border: 2px solid rgba(56, 189, 248, 0.55);
-  background: url("/sprites/hero-bust.png") left top / 170% auto no-repeat;
+  background: url("/sprites/investigator-bust.png") center / cover no-repeat;
   image-rendering: var(--pixel);
   box-shadow: 0 0 10px rgba(56, 189, 248, 0.25);
 }
@@ -279,6 +281,8 @@ body {
   border: 2px solid rgba(56, 189, 248, 0.45);
   background: #041018;
   overflow: hidden;
+  touch-action: none;
+  overscroll-behavior: contain;
 }
 
 .sim__phaser canvas {
@@ -651,7 +655,7 @@ body {
   width: 72px;
   height: 72px;
   border: 2px solid rgba(56, 189, 248, 0.55);
-  background: url("/sprites/hero-bust.png") left top / 170% auto no-repeat;
+  background: url("/sprites/investigator-bust.png") center / cover no-repeat;
   image-rendering: var(--pixel);
 }
 

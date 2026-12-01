@@ -1,28 +1,33 @@
-# BUILD STATUS — PARADOX: Reality Files (V4 + Phaser production slice)
+# BUILD STATUS — Competition release gate
 
 **Studio:** Telbises Studios  
 **Updated:** 2026-11-30 PT  
-**App:** `reality-files`  
+**GitHub:** https://github.com/LightLLM/reality-files (`main` @ `099672d` + pending local QA commit)  
 **Playtest:** https://www.reddit.com/r/reality_files_dev/?playtest=reality-files  
-**Strategy:** Phaser 3 runtime on Devvit (not Unity). Unity/Aseprite optional for art only.
+**App:** https://developers.reddit.com/apps/reality-files  
+**Live install observed:** v0.0.1.156 (playtest)
 
-## Verified
+## Automated (executed)
 
-- [x] Public `/api/game/today` preview (splash no longer dies as “Archive offline” when logged out)
-- [x] Phaser Case 002 storyboard path 1→10
-- [x] Cleaner splash sprites + storyboard launch backdrop
-- [x] Touch joystick + walk anim on Explore
-- [x] Practice loader defaults toward Case 002 storyboard for judges
-- [x] Unit/types/lint/build (see latest run)
+- [x] `npm run test:unit` — 25/25
+- [x] `npm run test:types`
+- [x] `npm run lint`
+- [x] `npm run build`
+- [x] `tools/playtest-proof.mjs` — PROOF_OK (Case 002/003 E5 + 1000 scores)
 
-## Reddit / hackathon experience path
+## Live Reddit (executed / blocked)
 
-1. Feed splash shows today’s case + Begin investigation  
-2. Expanded → Phaser Launch → Explore → Experiment → Deduce (HTML) → Process→…→Next Mission  
-3. Judges: use **Play any case** → **002 Train (storyboard)**  
+- [x] Public feed + Case 003 splash + Begin Investigation
+- [ ] Expanded Phaser full visual playthrough (blocked: signed-in iframe automation)
+- [ ] Community 3/3 live unlock (blocked: three authorized accounts)
+- [ ] Demo video ≤60s (not recorded)
 
-## Deferred
+## Art polish this gate
 
-- Full atlas frame normalization  
-- Unity art export pipeline (optional)  
-- Devpost / demo capture (founder)  
+- [x] Remove labeled atlas faces from splash/game chrome (investigator bust)
+- [x] Replace items-row atlas chips with solid color icons
+- [x] Phaser touch-action / overflow containment for playfield
+
+## Docs
+
+See `docs/FINAL_QA_REPORT.md`, `docs/KNOWN_LIMITATIONS.md`, `docs/RELEASE_CHECKLIST.md`, `docs/DEVPOST_SUBMISSION.md`.

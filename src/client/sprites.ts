@@ -1,4 +1,4 @@
-/** Pixel item icons from the Reality Investigator atlas (`items-row.png`). */
+/** Evidence icon styles — solid pixel chips (no labeled concept atlases). */
 export type SpriteIconId =
   | 'chip'
   | 'cell'
@@ -10,32 +10,24 @@ export type SpriteIconId =
   | 'medkit'
   | 'shield';
 
-const ICON_INDEX: Record<SpriteIconId, number> = {
-  chip: 0,
-  cell: 1,
-  crystal: 2,
-  credit: 3,
-  keycard: 4,
-  document: 5,
-  evidence: 6,
-  medkit: 7,
-  shield: 8,
+const ICON_COLOR: Record<SpriteIconId, string> = {
+  chip: '#38bdf8',
+  cell: '#4ade80',
+  crystal: '#c084fc',
+  credit: '#fbbf24',
+  keycard: '#60a5fa',
+  document: '#e2e8f0',
+  evidence: '#f59e0b',
+  medkit: '#f87171',
+  shield: '#2dd4bf',
 };
 
-/** Tuned against `public/sprites/items-row.png` (680×90). */
-const CELL = 67;
-const ORIGIN_X = 14;
-const ORIGIN_Y = 2;
-
 export function iconStyle(id: SpriteIconId): string {
-  const index = ICON_INDEX[id];
-  const x = ORIGIN_X + index * CELL;
   return [
-    'background-image:url(/sprites/items-row.png)',
-    'background-repeat:no-repeat',
-    `background-position:-${x}px -${ORIGIN_Y}px`,
-    'background-size:680px 90px',
-    'image-rendering:pixelated',
+    `background:${ICON_COLOR[id]}`,
+    'border:1px solid rgba(15,23,42,0.65)',
+    'border-radius:6px',
+    'box-shadow:inset 0 0 0 1px rgba(255,255,255,0.18)',
   ].join(';');
 }
 
