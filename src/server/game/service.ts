@@ -1,5 +1,9 @@
 import { context, reddit } from '@devvit/web/server';
-import { COMMUNITY_INSPECT_REQUIREMENT, LAUNCH_DATE_UTC } from '../../shared/constants.js';
+import {
+  COMMUNITY_INSPECT_REQUIREMENT,
+  LAUNCH_DATE_UTC,
+  TOTAL_LAUNCH_CASES,
+} from '../../shared/constants.js';
 import type {
   CommunityProgress,
   PublicCase,
@@ -77,6 +81,8 @@ export async function getTodayPayload(identity: RequestIdentity) {
     return {
       dateKey: selection.dateKey,
       msUntilTomorrow: getMsUntilTomorrowUtc(),
+      seasonDay:
+        selection.status === 'season-complete' ? TOTAL_LAUNCH_CASES : 0,
       seasonComplete: selection.status === 'season-complete',
       case: null as PublicCase | null,
       community,
@@ -102,6 +108,7 @@ export async function getTodayPayload(identity: RequestIdentity) {
   return {
     dateKey: selection.dateKey,
     msUntilTomorrow: getMsUntilTomorrowUtc(),
+    seasonDay: selection.dayIndex + 1,
     seasonComplete: false,
     case: publicCase,
     community,
@@ -467,37 +474,34 @@ export async function getResultPayload(identity: RequestIdentity) {
 export async function getArchivePayload(identity: RequestIdentity) {
   const selection = selectDailyCase();
 
-  const entries = getAllPrivateCases().map((entry) => {
-    const dayOffset = entry.episode - 1;
-    const launch = Date.parse(`${LAUNCH_DATE_UTC}T00:00:00.000Z`);
-    const dateKey = new Date(launch + dayOffset * 86_400_000)
-      .toISOString()
-      .slice(0, 10);
-    return {
-      caseId: entry.caseId,
-      episode: entry.episode,
-      title: entry.title,
-      dateKey,
-      released: isReleasedEpisode(entry.episode),
-      completed: false,
-    };
-  });
-
-  if (selection.status === 'active') {
-    const completedToday = await hasStoredResult(
-      identity.subredditId,
-      selection.dateKey,
-      identity.userId
-    );
-    for (const entry of entries) {
-      if (entry.caseId === selection.privateCase.caseId) {
-        entry.completed = completedToday;
-      }
-    }
-  }
+  const launch = Date.parse(`${LAUNCH_DATE_UTC}T00:00:00.000Z`);
+  const entries = await Promise.all(
+    getAllPrivateCases().map(async (entry) => {
+      const dayOffset = entry.episode - 1;
+      const dateKey = new Date(launch + dayOffset * 86_400_000).toISOString().slice(0, 10);
+      const released = isReleasedEpisode(entry.episode);
+      const completed =
+        released &&
+        (await hasStoredResult(identity.subredditId, dateKey, identity.userId));
+      return {
+        caseId: entry.caseId,
+        episode: entry.episode,
+        title: entry.title,
+        dateKey,
+        released,
+        completed,
+      };
+    })
+  );
 
   return {
     entries,
+    seasonDay:
+      selection.status === 'active'
+        ? selection.dayIndex + 1
+        : selection.status === 'season-complete'
+          ? TOTAL_LAUNCH_CASES
+          : 0,
     seasonComplete: selection.status === 'season-complete',
   };
 }

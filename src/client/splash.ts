@@ -30,7 +30,8 @@ function applyToday(data: TodayResponse): void {
     return;
   }
 
-  episodeEl.textContent = `CASE ${String(data.case.episode).padStart(3, '0')}`;
+  const seasonDay = data.seasonDay || data.case.episode;
+  episodeEl.textContent = `CASE ${String(data.case.episode).padStart(3, '0')} · DAY ${seasonDay}/7`;
   titleEl.textContent = data.case.title;
   hookEl.textContent = data.case.intro;
   coverEl.innerHTML = data.case.coverVisual;
@@ -75,10 +76,10 @@ async function loadToday(): Promise<void> {
     applyToday(data);
   } catch (error) {
     console.error(error);
-    episodeEl.textContent = 'CASE 002';
-    titleEl.textContent = 'The Train That Arrived Yesterday';
+    episodeEl.textContent = 'CASE 001 · DAY 1/7';
+    titleEl.textContent = 'The City Without Shadows';
     hookEl.textContent =
-      'A train has arrived before it departed. Open expanded view to investigate.';
+      'At dawn, the city loses its shadows. Open expanded view to investigate.';
     signalLabelEl.textContent = 'Signal pending';
     signalCountEl.textContent = '— / — investigators';
     startButton.disabled = false;

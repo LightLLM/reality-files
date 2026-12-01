@@ -1,28 +1,38 @@
-﻿# Playtest proof — 2026-11-30 18:54:00Z
+﻿# Playtest proof — 2026-12-01 (Case 001 relaunch)
 
 ## Live Reddit
 - URL: https://www.reddit.com/r/reality_files_dev/?playtest=reality-files
-- Installed/playtest version observed: **v0.0.1.152** (playtest connected)
-- Feed post: **PARADOX #003: The Museum of Tomorrow**
-- Splash screenshot: `docs/proof/reddit-splash-case003.png`
-- Splash shows: CASE 003 title, intro, Reality Signal, **BEGIN INVESTIGATION** (no Archive offline)
+- Season relaunch: `LAUNCH_DATE_UTC = 2026-12-01` → **Day 1 = Case 001**
+- Day 2 (2026-12-02) → Case 002 · Day 3 (2026-12-03) → Case 003
+- Use subreddit menu **Force new PARADOX post** so the feed title updates to Case 001
 
 ## Automated logic proof (`tools/playtest-proof.mjs`)
 ```
-PASS  Public splash preview: CASE 003 — The Museum of Tomorrow
-PASS  UTC daily selection: active episode 3
+PASS  Public splash preview: CASE 001 — The City Without Shadows
+PASS  UTC daily selection: active episode 1
 PASS  Simulation registry: 7 interactive cases
-PASS  Case 002 E5 awarded (E5 verified: discrepancy only appears with the offset enabled.)
+PASS  Case 002 E5 awarded …
 PASS  Case 002 first-try solve score 1000/1000
-PASS  Case 003 (today) E5 awarded (E5 verified: predicted colour fails when the link is isolated.)
-PASS  Case 003 first-try solve score 1000/1000
+PASS  Live season day starts at Case 001 (2026-12-01)
+PASS  Case 001 (today) E5 awarded …
+PASS  Case 001 first-try solve score 1000/1000
 PASS  Share text includes Reality Restored: true
+PASS  Case 003 day-3 path E5 awarded …
+PASS  Phaser screen art pack: 10 files present
 PROOF_OK
 ```
 
 ## Unit suite
-- `npm run test:unit` → **25/25 pass**
 - `npm run test:types` → pass
+- `npm run lint` → pass
+- `npm run test:unit` → **28/28 pass**
+  - daily rotation day1→001, day2→002, day3→003
+  - all seven cases first-try 1000
+  - Case 001 lighting E5 path
+  - Phaser screen assets 1–10
 
-## Note
-Expanded Phaser iframe (game.html) requires a signed-in Reddit session inside Devvit; feed splash + server logic proof cover public + authoritative gameplay paths.
+## Case progress UX
+- Splash shows `CASE 00X · DAY N/7`
+- Launch shows `DAY N/7`
+- Archive shows Completed / In Progress / Unlocks Day N with season day badge
+- Archive API marks completed per episode dateKey via stored results

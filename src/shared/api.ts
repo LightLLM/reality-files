@@ -17,6 +17,8 @@ export type TodayResponse = {
   status: 'ok';
   dateKey: string;
   msUntilTomorrow: number;
+  /** 1-based season day (Case 001 on day 1). */
+  seasonDay: number;
   seasonComplete: boolean;
   case: PublicCase | null;
   community: CommunityProgress;
@@ -100,6 +102,7 @@ export type ProfileResponse = {
 export type ArchiveResponse = {
   status: 'ok';
   entries: ArchiveEntry[];
+  seasonDay: number;
   seasonComplete: boolean;
 };
 

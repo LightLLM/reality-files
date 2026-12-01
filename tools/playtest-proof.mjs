@@ -1,4 +1,8 @@
+import { existsSync, statSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createSession } from '../src/server/game/session.ts';
+import { case001Handler } from '../src/server/game/simulation/case001.ts';
 import { case002Handler } from '../src/server/game/simulation/case002.ts';
 import { case003Handler } from '../src/server/game/simulation/case003.ts';
 import { evaluateDeduction } from '../src/server/game/deduction.ts';
@@ -31,7 +35,7 @@ if (ids.length !== 7) fail(`expected 7 sims, got ${ids.length}`);
 ok(`Simulation registry: ${ids.length} interactive cases`);
 
 // Case 002 storyboard experiment path
-let session = case002Handler.ensure(createSession('case-002-train', '2026-11-30'));
+let session = case002Handler.ensure(createSession('case-002-train', '2026-12-02'));
 session = case002Handler.apply(session, { type: 'DISMISS_BRIEFING' }).session;
 session = case002Handler.apply(session, { type: 'SET_CLOCK_MODE', mode: 'faulty' }).session;
 session = case002Handler.apply(session, { type: 'RECORD_CLOCK_OBSERVATION' }).session;
@@ -45,7 +49,7 @@ const priv2 = getPrivateCaseByEpisode(2);
 const pair2 = priv2.acceptedPairs[0];
 const solved2 = evaluateDeduction(
   priv2,
-  createSession(priv2.caseId, '2026-11-30'),
+  createSession(priv2.caseId, '2026-12-02'),
   priv2.correctHypothesisId,
   [...pair2]
 );
@@ -54,29 +58,64 @@ if (!solved2.result.correct || solved2.result.score !== 1000) {
 }
 ok(`Case 002 first-try solve score ${solved2.result.score}/1000`);
 
-// Today's case (003) E5 + solve for live day proof
-let s3 = case003Handler.ensure(createSession('case-003-museum', preview.dateKey));
+if (preview.case.episode !== 1) {
+  fail(`expected live Case 001 on relaunch day, got episode ${preview.case.episode}`);
+}
+ok(`Live season day starts at Case 001 (${preview.dateKey})`);
+
+// Today's case (001) E5 + solve for live day proof
+let s1 = case001Handler.ensure(createSession('case-001-shadows', preview.dateKey));
+s1 = case001Handler.apply(s1, { type: 'SET_CHAMBER_LIGHT_MODE', mode: 'directional' }).session;
+s1 = case001Handler.apply(s1, { type: 'RECORD_CHAMBER_OBSERVATION' }).session;
+s1 = case001Handler.apply(s1, { type: 'SET_CHAMBER_LIGHT_MODE', mode: 'diffuse' }).session;
+const rec1 = case001Handler.apply(s1, { type: 'RECORD_CHAMBER_OBSERVATION' });
+s1 = rec1.session;
+if (!s1.verifiedObservations?.includes('E5')) fail('Case 001 E5 not awarded');
+ok(`Case 001 (today) E5 awarded (${rec1.toast})`);
+
+const priv1 = getPrivateCaseByEpisode(1);
+const pair1 = priv1.acceptedPairs[0];
+const solved1 = evaluateDeduction(
+  priv1,
+  createSession(priv1.caseId, preview.dateKey),
+  priv1.correctHypothesisId,
+  [...pair1]
+);
+if (!solved1.result.correct || solved1.result.score !== 1000) {
+  fail('Case 001 deduction score path failed');
+}
+ok(`Case 001 first-try solve score ${solved1.result.score}/1000`);
+ok(
+  `Share text includes Reality Restored: ${String(solved1.result.shareText?.includes('Reality Restored'))}`
+);
+
+// Keep Case 003 path covered for day-3 progression
+let s3 = case003Handler.ensure(createSession('case-003-museum', '2026-12-03'));
 s3 = case003Handler.apply(s3, { type: 'SET_LAMP_LINK', mode: 'linked' }).session;
 s3 = case003Handler.apply(s3, { type: 'RECORD_LAMP_OBSERVATION' }).session;
 s3 = case003Handler.apply(s3, { type: 'SET_LAMP_LINK', mode: 'isolated' }).session;
 const rec3 = case003Handler.apply(s3, { type: 'RECORD_LAMP_OBSERVATION' });
-s3 = rec3.session;
-if (!s3.verifiedObservations?.includes('E5')) fail('Case 003 E5 not awarded');
-ok(`Case 003 (today) E5 awarded (${rec3.toast})`);
+if (!rec3.session.verifiedObservations?.includes('E5')) fail('Case 003 E5 not awarded');
+ok(`Case 003 day-3 path E5 awarded (${rec3.toast})`);
 
-const priv3 = getPrivateCaseByEpisode(3);
-const pair3 = priv3.acceptedPairs[0];
-const solved3 = evaluateDeduction(
-  priv3,
-  createSession(priv3.caseId, preview.dateKey),
-  priv3.correctHypothesisId,
-  [...pair3]
-);
-if (!solved3.result.correct || solved3.result.score !== 1000) {
-  fail('Case 003 deduction score path failed');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const screenArts = [
+  'public/tiles/case001-explore-bg.jpg',
+  'public/tiles/case001-experiment-bg.jpg',
+  'public/tiles/chrono-station-bg.jpg',
+  'public/tiles/experiment-lab-bg.jpg',
+  'public/tiles/deduce-notebook-bg.png',
+  'public/tiles/process-deduction-bg.png',
+  'public/tiles/reconstruct-timeline-bg.png',
+  'public/tiles/case-result-bg.png',
+  'public/tiles/community-signal-bg.png',
+  'public/tiles/next-mission-bg.png',
+];
+for (const rel of screenArts) {
+  const full = path.join(root, rel);
+  if (!existsSync(full) || statSync(full).size < 1000) fail(`missing screen art ${rel}`);
 }
-ok(`Case 003 first-try solve score ${solved3.result.score}/1000`);
-ok(`Share text includes Reality Restored: ${String(solved3.result.shareText?.includes('Reality Restored'))}`);
+ok(`Phaser screen art pack: ${screenArts.length} files present`);
 
 console.log(lines.join('\n'));
 console.log('PROOF_OK');

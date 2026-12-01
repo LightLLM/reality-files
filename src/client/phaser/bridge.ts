@@ -1,6 +1,20 @@
 import type { GameAction } from '../../shared/simulation';
 import type { PublicScene, SimulationSessionView } from '../../shared/simulation';
-import type { CommunityProgress, PublicCase, SessionState } from '../../shared/types';
+import type {
+  ArchiveEntry,
+  CommunityProgress,
+  PlayerProfile,
+  PublicCase,
+  PublicClue,
+  SessionState,
+} from '../../shared/types';
+
+export type DeductionSubmitResult = {
+  ok: boolean;
+  correct: boolean;
+  closed: boolean;
+  message: string;
+};
 
 export type PhaserBridge = {
   getScene: () => PublicScene | null;
@@ -8,6 +22,10 @@ export type PhaserBridge = {
   getSession: () => SessionState | null;
   getCase: () => PublicCase | null;
   getCommunity: () => CommunityProgress | null;
+  getProfile: () => PlayerProfile | null;
+  getArchiveEntries: () => ArchiveEntry[];
+  refreshArchive: () => Promise<void>;
+  loadPracticeCase: (episode: number) => Promise<boolean>;
   getMsUntilTomorrow: () => number;
   postAction: (action: GameAction) => Promise<void>;
   openDeduce: () => void;
@@ -15,6 +33,9 @@ export type PhaserBridge = {
   openResult: () => void;
   startPostDeductionFlow: () => void;
   showToast: (message: string) => void;
+  getPinnedClues: () => { a: PublicClue | null; b: PublicClue | null };
+  setSelectedHypothesis: (hypothesisId: string) => void;
+  submitDeduction: (hypothesisId: string, evidenceIds: string[]) => Promise<DeductionSubmitResult>;
 };
 
 let bridge: PhaserBridge | null = null;

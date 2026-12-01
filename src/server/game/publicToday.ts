@@ -1,3 +1,4 @@
+import { TOTAL_LAUNCH_CASES } from '../../shared/constants.js';
 import type { CommunityProgress, PlayerProfile, PublicCase } from '../../shared/types.js';
 import { getCommunityProgress } from '../community/progress.js';
 import { getMsUntilTomorrowUtc, selectDailyCase } from '../content/daily.js';
@@ -39,6 +40,7 @@ export async function getPublicTodayPreview(subredditId?: string) {
     return {
       dateKey,
       msUntilTomorrow,
+      seasonDay: selection.status === 'season-complete' ? TOTAL_LAUNCH_CASES : 0,
       seasonComplete: selection.status === 'season-complete',
       case: null as PublicCase | null,
       community: EMPTY_COMMUNITY,
@@ -56,6 +58,7 @@ export async function getPublicTodayPreview(subredditId?: string) {
   return {
     dateKey,
     msUntilTomorrow,
+    seasonDay: selection.dayIndex + 1,
     seasonComplete: false,
     case: publicCase,
     community,

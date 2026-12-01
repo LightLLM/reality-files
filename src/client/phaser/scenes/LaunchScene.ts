@@ -12,16 +12,18 @@ export class LaunchScene extends Phaser.Scene {
     const bridge = getPhaserBridge();
     const scene = bridge.getScene();
     const community = bridge.getCommunity();
-    const episode = scene?.episode ?? bridge.getCase()?.episode ?? 2;
-    const title = scene?.title ?? bridge.getCase()?.title ?? 'The Train That Arrived Yesterday';
+    const episode = scene?.episode ?? bridge.getCase()?.episode ?? 1;
+    const title = scene?.title ?? bridge.getCase()?.title ?? 'The City Without Shadows';
     const briefing =
       scene?.briefing ??
       bridge.getCase()?.intro ??
-      'A train has arrived before it departed. The clocks disagree. Find out why.';
+      'At dawn, the city loses its shadows. Investigate the station and find the source.';
     const venue =
       episode === 3 || scene?.caseId.includes('museum')
         ? 'MUSEUM OF TOMORROW'
-        : 'CHRONORAIL';
+        : episode === 1
+          ? 'CHRONORAIL PLATFORM B'
+          : 'CHRONORAIL';
 
     const bg = this.add.image(width / 2, height / 2, 'sb-launch');
     const scale = Math.max(width / bg.width, height / bg.height);
@@ -62,7 +64,7 @@ export class LaunchScene extends Phaser.Scene {
       .setOrigin(0, 0);
 
     this.add
-      .text(24, 140, `CASE ${String(episode).padStart(3, '0')} / ${venue}`, {
+      .text(24, 140, `CASE ${String(episode).padStart(3, '0')} / ${venue} · DAY ${episode}/7`, {
         fontFamily: 'Segoe UI, sans-serif',
         fontSize: '18px',
         color: '#f0c75e',

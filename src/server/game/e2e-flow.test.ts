@@ -89,24 +89,29 @@ describe('end-to-end case flow', () => {
     }
   });
 
-  it('serves Case 002 for the current UTC day after launch', () => {
-    const selection = selectDailyCase(new Date('2026-11-30T05:00:00.000Z'));
-    assert.equal(selection.status, 'active');
-    if (selection.status === 'active') {
-      assert.equal(selection.privateCase.episode, 2);
-      assert.equal(selection.privateCase.caseId, 'case-002-train');
-      assert.equal(selection.privateCase.correctHypothesisId, 'h2-offset');
+  it('serves Case 001 on launch day and Case 002 on day two', () => {
+    const day1 = selectDailyCase(new Date('2026-12-01T12:00:00.000Z'));
+    assert.equal(day1.status, 'active');
+    if (day1.status === 'active') {
+      assert.equal(day1.privateCase.episode, 1);
+      assert.equal(day1.privateCase.caseId, 'case-001-shadows');
+    }
+
+    const day2 = selectDailyCase(new Date('2026-12-02T12:00:00.000Z'));
+    assert.equal(day2.status, 'active');
+    if (day2.status === 'active') {
+      assert.equal(day2.privateCase.episode, 2);
+      assert.equal(day2.privateCase.caseId, 'case-002-train');
+      assert.equal(day2.privateCase.correctHypothesisId, 'h2-offset');
     }
 
     const privateCase = getPrivateCaseByEpisode(2);
     assert.ok(privateCase);
-    const session = createSession(privateCase.caseId, selection.dateKey);
-    const { result } = evaluateDeduction(
-      privateCase,
-      session,
-      'h2-offset',
-      ['c2-arrival', 'c2-timezone']
-    );
+    const session = createSession(privateCase.caseId, day2.dateKey);
+    const { result } = evaluateDeduction(privateCase, session, 'h2-offset', [
+      'c2-arrival',
+      'c2-timezone',
+    ]);
     assert.equal(result.correct, true);
     assert.equal(result.score, 1000);
   });

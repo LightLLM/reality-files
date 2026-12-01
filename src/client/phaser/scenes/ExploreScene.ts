@@ -100,7 +100,12 @@ export class ExploreScene extends Phaser.Scene {
     const { width, height } = this.scale;
     this.physics.world.setBounds(0, 0, width, height);
 
-    const bgKey = this.textures.exists('sb-explore-station') ? 'sb-explore-station' : 'sb-explore';
+    const bgKey =
+      scene.episode === 1 && this.textures.exists('sb-explore-case001')
+        ? 'sb-explore-case001'
+        : this.textures.exists('sb-explore-station')
+          ? 'sb-explore-station'
+          : 'sb-explore';
     const bg = this.add.image(width / 2, height / 2, bgKey);
     bg.setDisplaySize(width, height);
     // Soft vignette so HUD + hero read clearly over the painted scene
@@ -198,7 +203,10 @@ export class ExploreScene extends Phaser.Scene {
     const worldH = scene.height * tile;
     this.physics.world.setBounds(0, 0, worldW, worldH);
 
-    const backdrop = this.add.image(0, 0, 'sb-explore-museum').setOrigin(0);
+    const museumKey = this.textures.exists('sb-explore-case003')
+      ? 'sb-explore-case003'
+      : 'sb-explore-museum';
+    const backdrop = this.add.image(0, 0, museumKey).setOrigin(0);
     backdrop.setDisplaySize(worldW, worldH).setAlpha(0.55);
     this.add.rectangle(worldW / 2, worldH / 2, worldW, worldH, 0x0b1c28, 0.3);
 

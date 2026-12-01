@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import type {
+  Case001ExperimentState,
   Case002ExperimentState,
   Case003ExperimentState,
   ExperimentPanel,
@@ -19,9 +20,17 @@ export class ExperimentScene extends Phaser.Scene {
   create(): void {
     const { width, height } = this.scale;
     const bridge = getPhaserBridge();
+    const episode = bridge.getScene()?.episode ?? 2;
     this.panel = bridge.getScene()?.experimentPanel ?? 'clock';
 
-    const bgKey = this.textures.exists('sb-experiment-lab') ? 'sb-experiment-lab' : 'sb-experiment';
+    const bgKey =
+      episode === 1 && this.textures.exists('sb-experiment-case001')
+        ? 'sb-experiment-case001'
+        : episode === 3 && this.textures.exists('sb-experiment-case003')
+          ? 'sb-experiment-case003'
+          : this.textures.exists('sb-experiment-lab')
+            ? 'sb-experiment-lab'
+            : 'sb-experiment';
     const bg = this.add.image(width / 2, height / 2, bgKey);
     bg.setDisplaySize(width, height);
     this.add.rectangle(width / 2, height / 2, width, height, 0x041018, 0.28);
@@ -92,6 +101,7 @@ export class ExperimentScene extends Phaser.Scene {
   private headerFor(panel: ExperimentPanel): string {
     if (panel === 'lamp') return 'CONTROLLED EXPERIMENT — LAMP LINK TEST';
     if (panel === 'clock') return 'CONTROLLED EXPERIMENT — REPLAY THE JOURNEY';
+    if (panel === 'lighting') return 'CONTROLLED EXPERIMENT — ANALYZE THE RESIDUE';
     return `CONTROLLED EXPERIMENT — ${panel.toUpperCase()}`;
   }
 
@@ -108,7 +118,11 @@ export class ExperimentScene extends Phaser.Scene {
       .setDepth(8);
 
     const title =
-      this.panel === 'lamp' ? 'CASE FILE // LAMP LINK' : 'CHRONORAIL SIMULATION';
+      this.panel === 'lamp'
+        ? 'CASE FILE // LAMP LINK'
+        : this.panel === 'lighting'
+          ? 'LIGHT RESIDUE ANALYSIS'
+          : 'CHRONORAIL SIMULATION';
     this.add
       .text(panelX - panelW / 2 + 14, panelY - panelH / 2 + 12, title, {
         fontFamily: 'Segoe UI, sans-serif',
@@ -126,12 +140,19 @@ export class ExperimentScene extends Phaser.Scene {
             ['Isolated mode', 'manual only', '#7fd9ff'],
             ['Goal', 'record both', '#f0c75e'],
           ] as const)
-        : ([
-            ['Departure (Civic)', '19:05', '#7fd9ff'],
-            ['Actual Arrival', '19:29', '#7fd9ff'],
-            ['Displayed Arrival', '18:41', '#f0c75e'],
-            ['Destination Offset', '−48 min', '#f0c75e'],
-          ] as const);
+        : this.panel === 'lighting'
+          ? ([
+              ['Composition', '68% unknown', '#a78bfa'],
+              ['Energy signature', 'Anomalous', '#f0c75e'],
+              ['Light behavior', 'Absorbs shadow', '#fb7185'],
+              ['Database match', 'No match', '#7fd9ff'],
+            ] as const)
+          : ([
+              ['Departure (Civic)', '19:05', '#7fd9ff'],
+              ['Actual Arrival', '19:29', '#7fd9ff'],
+              ['Displayed Arrival', '18:41', '#f0c75e'],
+              ['Destination Offset', '−48 min', '#f0c75e'],
+            ] as const);
 
     rows.forEach(([label, value, color], index) => {
       const y = panelY - panelH / 2 + 48 + index * 36;
@@ -196,6 +217,26 @@ export class ExperimentScene extends Phaser.Scene {
       return;
     }
 
+    if (this.panel === 'lighting') {
+      this.makeControl(width * 0.38 - 130, y, 'Directional', () => {
+        void bridge
+          .postAction({ type: 'SET_CHAMBER_LIGHT_MODE', mode: 'directional' })
+          .then(() => this.refreshStatus());
+      });
+      this.makeControl(width * 0.38, y, '▶ Record', () => {
+        void bridge.postAction({ type: 'RECORD_CHAMBER_OBSERVATION' }).then(() => {
+          this.flashComplete();
+          this.refreshStatus();
+        });
+      }, true);
+      this.makeControl(width * 0.38 + 130, y, 'Diffuse', () => {
+        void bridge
+          .postAction({ type: 'SET_CHAMBER_LIGHT_MODE', mode: 'diffuse' })
+          .then(() => this.refreshStatus());
+      });
+      return;
+    }
+
     this.add
       .text(width * 0.38, y, `Panel: ${this.panel} — use HTML controls below if needed`, {
         fontFamily: 'Segoe UI, sans-serif',
@@ -256,7 +297,9 @@ export class ExperimentScene extends Phaser.Scene {
     const intro =
       this.panel === 'lamp'
         ? 'Reading the lamp case file… Predicted violet only holds when the link is on. Isolate it and compare.'
-        : 'Running the journey with the station data… Actual arrival is 19:29, but the platform displays 18:41. That’s a −48 minute offset.';
+        : this.panel === 'lighting'
+          ? 'The residue reacts to light by absorbing shadows instead of casting them. Record directional and diffuse modes.'
+          : 'Running the journey with the station data… Actual arrival is 19:29, but the platform displays 18:41. That’s a −48 minute offset.';
 
     this.dialogueText = this.add
       .text(90, boxY - 8, intro, {
@@ -353,6 +396,16 @@ export class ExperimentScene extends Phaser.Scene {
       this.statusFlags.setText(
         experiment
           ? `Link: ${experiment.linkMode} · Manual: ${experiment.manualColor} · Linked saved: ${experiment.recordedLinked ? 'yes' : 'no'} · Isolated saved: ${experiment.recordedIsolated ? 'yes' : 'no'}`
+          : ''
+      );
+      return;
+    }
+
+    if (this.panel === 'lighting') {
+      const experiment = sim?.experimentState as Case001ExperimentState | undefined;
+      this.statusFlags.setText(
+        experiment
+          ? `Mode: ${experiment.chamberLightMode} · Directional saved: ${experiment.recordedDirectional ? 'yes' : 'no'} · Diffuse saved: ${experiment.recordedDiffuse ? 'yes' : 'no'}`
           : ''
       );
       return;

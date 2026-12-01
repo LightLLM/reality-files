@@ -38,6 +38,7 @@ type AppState = {
   session: SessionState | null;
   community: CommunityProgress | null;
   profile: PlayerProfile | null;
+  archiveEntries: ArchiveResponse['entries'];
   selectedHypothesisId: string | null;
   inspectingClueId: string | null;
   selectedClueIds: string[];
@@ -64,6 +65,7 @@ const state: AppState = {
   session: null,
   community: null,
   profile: null,
+  archiveEntries: [],
   selectedHypothesisId: null,
   inspectingClueId: null,
   selectedClueIds: [],
@@ -274,6 +276,32 @@ function renderAttempts(): void {
   }
 }
 
+function ensurePinnedPairForDeduce(): void {
+  if (state.selectedClueIds.length >= 2) return;
+  const verified = state.session?.verifiedObservations ?? state.simulation?.verifiedObservations ?? [];
+  const preferredPairs: Array<[string, string]> = [
+    ['c1-street', 'c1-maintenance'],
+    ['c1-sensor', 'c1-basement'],
+    ['c2-arrival', 'c2-timezone'],
+    ['c3-paper', 'c3-wire'],
+    ['c3-metadata', 'c3-wire'],
+  ];
+  for (const [a, b] of preferredPairs) {
+    if (verified.includes(a) && verified.includes(b)) {
+      state.selectedClueIds = [a, b];
+      return;
+    }
+  }
+  const inspected = state.session?.inspectedClueIds ?? [];
+  if (inspected.length >= 2) {
+    state.selectedClueIds = [inspected[0]!, inspected[1]!];
+    return;
+  }
+  if (verified.length >= 2) {
+    state.selectedClueIds = [verified[0]!, verified[1]!];
+  }
+}
+
 function clueById(id: string): PublicClue | undefined {
   return state.caseData?.clues.find((clue) => clue.id === id);
 }
@@ -478,6 +506,7 @@ function renderResult(): void {
 }
 
 function renderArchive(entries: ArchiveResponse['entries']): void {
+  state.archiveEntries = entries;
   if (state.profile) {
     profilePanel.innerHTML = `
       <strong>${state.profile.username}</strong><br>
@@ -606,16 +635,24 @@ function mountSimulation(scene: PublicScene): void {
     getMsUntilTomorrow: () => state.msUntilTomorrow,
     postAction: (action) => postAction(action),
     openDeduce: () => {
-      const inspected = state.session?.inspectedClueIds ?? [];
-      if (inspected.length >= 2) {
-        state.selectedClueIds = [inspected[0]!, inspected[1]!];
-      }
-      showScreen('deduce');
+      ensurePinnedPairForDeduce();
+      showScreen('board');
       renderDeduce();
+      if (USE_PHASER && paradoxGame) {
+        paradoxGame.scene.start('Deduce');
+      } else {
+        showScreen('deduce');
+      }
     },
     openArchive: () => {
-      showScreen('archive');
-      void loadArchive();
+      void loadArchive().then(() => {
+        if (USE_PHASER && paradoxGame) {
+          showScreen('board');
+          paradoxGame.scene.start('Archive');
+        } else {
+          showScreen('archive');
+        }
+      });
     },
     openResult: () => {
       void refreshResult().then(() => showScreen('result'));
@@ -627,6 +664,22 @@ function mountSimulation(scene: PublicScene): void {
       });
     },
     showToast: showLocalToast,
+    getProfile: () => state.profile,
+    getArchiveEntries: () => state.archiveEntries,
+    refreshArchive: () => loadArchive(),
+    loadPracticeCase: (episode: number) => loadPractice(episode),
+    getPinnedClues: () => {
+      ensurePinnedPairForDeduce();
+      return {
+        a: clueById(state.selectedClueIds[0] ?? '') ?? null,
+        b: clueById(state.selectedClueIds[1] ?? '') ?? null,
+      };
+    },
+    setSelectedHypothesis: (hypothesisId: string) => {
+      state.selectedHypothesisId = hypothesisId;
+      renderDeduce();
+    },
+    submitDeduction: async (hypothesisId, evidenceIds) => runPhaserDeduction(hypothesisId, evidenceIds),
   });
 
   if (USE_PHASER) {
@@ -693,7 +746,7 @@ function mountSimulation(scene: PublicScene): void {
   });
 }
 
-async function loadPractice(episode: number): Promise<void> {
+async function loadPractice(episode: number): Promise<boolean> {
   const response = await fetch('/api/game/practice', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -702,7 +755,7 @@ async function loadPractice(episode: number): Promise<void> {
   const data = (await response.json()) as SimulationBootstrapResponse | { status: 'error'; message: string };
   if (!('status' in data) || data.status !== 'ok' || !data.scene) {
     showLocalToast('message' in data ? data.message : 'Practice load failed.');
-    return;
+    return false;
   }
   state.session = data.session;
   state.simulation = data.simulation;
@@ -721,6 +774,7 @@ async function loadPractice(episode: number): Promise<void> {
   renderDeduce();
   showScreen('board');
   showLocalToast(`Practice Case ${String(episode).padStart(3, '0')} loaded.`);
+  return true;
 }
 
 practiceLoad.addEventListener('click', () => {
@@ -836,6 +890,13 @@ coachSkip.addEventListener('click', () => {
 document.querySelectorAll('.tab').forEach((tab) => {
   tab.addEventListener('click', () => {
     const screen = (tab as HTMLButtonElement).dataset.screen as ScreenId;
+    if (screen === 'archive' && USE_PHASER && paradoxGame) {
+      void loadArchive().then(() => {
+        showScreen('board');
+        paradoxGame?.scene.start('Archive');
+      });
+      return;
+    }
     if (screen === 'archive') {
       void loadArchive();
     }
@@ -872,25 +933,26 @@ inspectPin.addEventListener('click', () => {
   void persistPins();
 });
 
-submitDeduction.addEventListener('click', async () => {
-  if (state.selectedClueIds.length !== 2 || !state.selectedHypothesisId) return;
-  submitDeduction.disabled = true;
-  setDeduceFeedback('Evaluating deduction…');
+async function runPhaserDeduction(
+  hypothesisId: string,
+  evidenceIds: string[]
+): Promise<{ ok: boolean; correct: boolean; closed: boolean; message: string }> {
+  state.selectedHypothesisId = hypothesisId;
+  state.selectedClueIds = evidenceIds;
 
   try {
     const response = await fetch('/api/game/deduction', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        hypothesisId: state.selectedHypothesisId,
-        evidenceIds: state.selectedClueIds,
+        hypothesisId,
+        evidenceIds,
       }),
     });
     const data = (await response.json()) as DeductionResponse;
     if (data.status !== 'ok') {
       setDeduceFeedback(data.message ?? 'Deduction failed.', 'invalid', false);
-      submitDeduction.disabled = false;
-      return;
+      return { ok: false, correct: false, closed: false, message: data.message ?? 'Deduction failed.' };
     }
 
     state.session = data.session;
@@ -909,29 +971,25 @@ submitDeduction.addEventListener('click', async () => {
       };
     }
 
-    setDeduceFeedback(
-      data.softHint ? `${data.feedback} ${data.softHint}` : data.feedback,
-      data.feedbackKind,
-      data.correct
-    );
+    const message = data.softHint ? `${data.feedback} ${data.softHint}` : data.feedback;
+    setDeduceFeedback(message, data.feedbackKind, data.correct);
     renderAttempts();
     renderBoard();
 
     if (!data.correct && data.session.status === 'active') {
       pulseAttempts();
-      if (data.softHint) {
-        showLocalToast('Hint unlocked on the board.');
-      }
+      if (data.softHint) showLocalToast('Hint unlocked on the board.');
     }
-
     if (data.achievementsUnlocked.length > 0) {
       showLocalToast(`Achievement: ${data.achievementsUnlocked.join(', ')}`);
     }
 
     if (data.session.status !== 'active') {
       renderResult();
-      const hypothesisLabel =
-        state.caseData?.hypotheses.find((h) => h.id === state.selectedHypothesisId)?.label ?? null;
+      const hypothesis =
+        state.caseData?.hypotheses.find((h) => h.id === hypothesisId) ?? null;
+      const evidenceA = clueById(evidenceIds[0] ?? '');
+      const evidenceB = clueById(evidenceIds[1] ?? '');
       setPostDeductionOutcome({
         correct: data.correct,
         score: data.score,
@@ -941,7 +999,10 @@ submitDeduction.addEventListener('click', async () => {
         rejectedAlternatives: data.rejectedAlternatives,
         shareText: data.shareText,
         achievementsUnlocked: data.achievementsUnlocked,
-        hypothesisLabel,
+        hypothesisLabel: hypothesis?.label ?? null,
+        hypothesisText: hypothesis?.text ?? null,
+        evidenceATitle: evidenceA?.title ?? null,
+        evidenceBTitle: evidenceB?.title ?? null,
         communityBonusTitle: data.communityBonus?.title ?? null,
         communityBonusDetail: data.communityBonus?.detail ?? data.communityBonus?.summary ?? null,
         session: data.session,
@@ -959,12 +1020,23 @@ submitDeduction.addEventListener('click', async () => {
       } else {
         window.setTimeout(() => showScreen('result'), 500);
       }
-    } else {
-      submitDeduction.disabled = false;
+      return { ok: true, correct: data.correct, closed: true, message };
     }
+
+    return { ok: true, correct: data.correct, closed: false, message };
   } catch (error) {
     console.error(error);
     setDeduceFeedback('Network error. Try again.', 'invalid', false);
+    return { ok: false, correct: false, closed: false, message: 'Network error. Try again.' };
+  }
+}
+
+submitDeduction.addEventListener('click', async () => {
+  if (state.selectedClueIds.length !== 2 || !state.selectedHypothesisId) return;
+  submitDeduction.disabled = true;
+  setDeduceFeedback('Evaluating deduction…');
+  const result = await runPhaserDeduction(state.selectedHypothesisId, state.selectedClueIds);
+  if (!result.closed) {
     submitDeduction.disabled = false;
   }
 });

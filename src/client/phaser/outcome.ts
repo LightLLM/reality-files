@@ -10,6 +10,9 @@ export type PostDeductionOutcome = {
   shareText: string | null;
   achievementsUnlocked: string[];
   hypothesisLabel: string | null;
+  hypothesisText: string | null;
+  evidenceATitle: string | null;
+  evidenceBTitle: string | null;
   communityBonusTitle: string | null;
   communityBonusDetail: string | null;
   session: SessionState;

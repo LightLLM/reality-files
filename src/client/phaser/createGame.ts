@@ -3,6 +3,7 @@ import { ArchiveScene } from './scenes/ArchiveScene';
 import { BootScene } from './scenes/BootScene';
 import { CaseResultScene } from './scenes/CaseResultScene';
 import { CommunityScene } from './scenes/CommunityScene';
+import { DeduceScene } from './scenes/DeduceScene';
 import { ExperimentScene } from './scenes/ExperimentScene';
 import { ExploreScene } from './scenes/ExploreScene';
 import { LaunchScene } from './scenes/LaunchScene';
@@ -41,6 +42,7 @@ export function createParadoxGame(parent: HTMLElement): ParadoxGame {
       LaunchScene,
       ExploreScene,
       ExperimentScene,
+      DeduceScene,
       ArchiveScene,
       ProcessScene,
       ReconstructScene,
