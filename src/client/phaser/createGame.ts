@@ -12,8 +12,13 @@ import { ReconstructScene } from './scenes/ReconstructScene';
 
 export type ParadoxGame = Phaser.Game;
 
+const resizeHandlers = new WeakMap<ParadoxGame, () => void>();
+
 export function createParadoxGame(parent: HTMLElement): ParadoxGame {
-  return new Phaser.Game({
+  parent.tabIndex = 0;
+  parent.setAttribute('role', 'application');
+
+  const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent,
     backgroundColor: '#041018',
@@ -22,6 +27,7 @@ export function createParadoxGame(parent: HTMLElement): ParadoxGame {
       autoCenter: Phaser.Scale.CENTER_BOTH,
       width: 960,
       height: 540,
+      expandParent: false,
     },
     physics: {
       default: 'arcade',
@@ -45,15 +51,41 @@ export function createParadoxGame(parent: HTMLElement): ParadoxGame {
     render: {
       pixelArt: true,
       antialias: false,
+      roundPixels: true,
+      powerPreference: 'high-performance',
     },
     audio: {
       noAudio: true,
     },
+    input: {
+      windowEvents: true,
+    },
   });
+
+  const refresh = () => {
+    if (!game.isBooted) return;
+    game.scale.refresh();
+  };
+  resizeHandlers.set(game, refresh);
+  window.setTimeout(refresh, 50);
+  window.setTimeout(refresh, 250);
+  window.addEventListener('resize', refresh);
+
+  parent.addEventListener('pointerdown', () => {
+    parent.focus({ preventScroll: true });
+  });
+
+  return game;
 }
 
 export function destroyParadoxGame(game: ParadoxGame | null): void {
-  game?.destroy(true);
+  if (!game) return;
+  const refresh = resizeHandlers.get(game);
+  if (refresh) {
+    window.removeEventListener('resize', refresh);
+    resizeHandlers.delete(game);
+  }
+  game.destroy(true);
 }
 
 export function startPostDeductionScenes(game: ParadoxGame | null): void {

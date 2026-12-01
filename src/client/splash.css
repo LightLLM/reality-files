@@ -45,7 +45,7 @@ body {
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(180deg, rgba(4, 16, 24, 0.25) 0%, rgba(4, 16, 24, 0.92) 82%),
+    linear-gradient(180deg, rgba(4, 16, 24, 0.45) 0%, rgba(4, 16, 24, 0.88) 70%, rgba(4, 16, 24, 0.96) 100%),
     url("/sprites/bg-skyline.png") center top / cover no-repeat,
     radial-gradient(ellipse at 20% 0%, rgba(45, 212, 191, 0.16), transparent 45%),
     var(--bg);
@@ -93,19 +93,6 @@ body {
   image-rendering: var(--pixel);
   filter: drop-shadow(0 0 8px rgba(45, 212, 191, 0.35));
   z-index: 2;
-}
-
-.splash__actor {
-  position: absolute;
-  right: 12px;
-  bottom: 6px;
-  width: 48px;
-  height: 48px;
-  background: url("/sprites/investigator-walk.png") 0 0 / 400% 100% no-repeat;
-  image-rendering: var(--pixel);
-  animation: hero-walk 0.55s steps(4) infinite;
-  z-index: 2;
-  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.45));
 }
 
 .splash__art {
@@ -270,18 +257,8 @@ body {
   }
 }
 
-@keyframes hero-walk {
-  from {
-    background-position: 0 0;
-  }
-  to {
-    background-position: 100% 0;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .splash,
-  .splash__actor,
   .splash__bar-fill,
   .splash__cta {
     animation: none !important;

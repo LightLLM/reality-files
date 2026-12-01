@@ -36,11 +36,29 @@ body {
   padding-bottom: max(28px, env(safe-area-inset-bottom, 0px));
   padding-left: max(12px, env(safe-area-inset-left, 0px));
   background:
-    linear-gradient(180deg, rgba(7, 11, 22, 0.55), rgba(7, 11, 22, 0.92)),
-    url("/sprites/bg-skyline.png") center top / 140% auto no-repeat,
+    linear-gradient(180deg, rgba(7, 11, 22, 0.72), rgba(7, 11, 22, 0.96)),
+    url("/sprites/bg-skyline.png") center top / cover no-repeat,
     radial-gradient(ellipse at top left, rgba(45, 212, 191, 0.12), transparent 40%),
     var(--bg);
   image-rendering: var(--pixel);
+}
+
+.app.is-playing .lede,
+.app.is-playing .board-meta,
+.app.is-playing .coach {
+  display: none;
+}
+
+.app.is-playing .sim__practice {
+  margin-bottom: 8px;
+}
+
+.app.is-playing .topbar {
+  margin-bottom: 4px;
+}
+
+.app.is-playing .tabs {
+  margin-bottom: 8px;
 }
 
 .topbar {
@@ -276,8 +294,8 @@ body {
   }
 
   .sim__phaser {
-    min-height: 240px;
-    max-height: min(62vh, 420px);
+    min-height: 200px;
+    max-height: min(58vh, 420px);
   }
 
   .modal,
@@ -308,18 +326,39 @@ body {
 
 .sim__phaser {
   width: 100%;
-  min-height: 280px;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  min-height: 220px;
+  max-height: min(62vh, 540px);
   border: 2px solid rgba(56, 189, 248, 0.45);
   background: #041018;
   overflow: hidden;
   touch-action: none;
   overscroll-behavior: contain;
+  outline: none;
+}
+
+.sim__phaser:focus,
+.sim__phaser:focus-visible {
+  border-color: rgba(61, 214, 198, 0.9);
 }
 
 .sim__phaser canvas {
   display: block;
   margin: 0 auto;
+  width: 100% !important;
+  height: 100% !important;
   image-rendering: pixelated;
+  outline: none;
+}
+
+.app.is-playing .sim__stations {
+  max-height: 120px;
+  overflow: auto;
+}
+
+.app.is-playing .sim__chamber:not([hidden]) {
+  margin-top: 6px;
 }
 
 .sim__canvas-wrap {

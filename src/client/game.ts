@@ -572,6 +572,7 @@ function showExperimentPanel(panel: keyof typeof expPanels | null | undefined): 
 }
 
 function mountSimulation(scene: PublicScene): void {
+  document.getElementById('app')?.classList.add('is-playing');
   simRoot.hidden = false;
   classicBoard.hidden = true;
   coachEl.hidden = true;
@@ -636,6 +637,11 @@ function mountSimulation(scene: PublicScene): void {
       paradoxGame = null;
       phaserRoot.replaceChildren();
       paradoxGame = createParadoxGame(phaserRoot);
+      phaserRoot.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      window.setTimeout(() => {
+        phaserRoot.focus({ preventScroll: true });
+        paradoxGame?.scale.refresh();
+      }, 80);
     });
   } else {
     phaserRoot.hidden = true;
@@ -777,12 +783,14 @@ async function bootstrap(): Promise<void> {
         simDeduceBtn.disabled = !sim.simulation.canDeduce;
         simObjective.textContent = sim.simulation.objective;
       } else {
+        document.getElementById('app')?.classList.remove('is-playing');
         simRoot.hidden = true;
         classicBoard.hidden = false;
       }
     }
   } catch (error) {
     console.error(error);
+    document.getElementById('app')?.classList.remove('is-playing');
     simRoot.hidden = true;
     classicBoard.hidden = false;
   }

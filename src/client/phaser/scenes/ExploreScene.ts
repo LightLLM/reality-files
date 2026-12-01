@@ -106,12 +106,15 @@ export class ExploreScene extends Phaser.Scene {
       const marker = this.add.image(cx, cy, propKey).setDisplaySize(this.tile, this.tile);
 
       this.add
-        .text(cx, station.y * this.tile - 4, station.label, {
+        .text(cx, station.y * this.tile - 6, station.label, {
           fontFamily: 'Segoe UI, sans-serif',
-          fontSize: '10px',
-          color: '#d7eef8',
+          fontSize: '11px',
+          color: '#e8f7ff',
+          backgroundColor: '#041018cc',
+          padding: { x: 4, y: 2 },
         })
-        .setOrigin(0.5, 1);
+        .setOrigin(0.5, 1)
+        .setDepth(8);
 
       return { ...station, zone, marker, glow };
     });
@@ -139,14 +142,24 @@ export class ExploreScene extends Phaser.Scene {
       0
     );
     this.player.setCollideWorldBounds(true);
+    this.player.setDepth(10);
     this.physics.add.collider(this.player, walls);
 
+    this.input.keyboard?.addCapture(['W', 'A', 'S', 'D', 'E']);
     this.cursors = this.input.keyboard!.createCursorKeys();
     this.wasd = this.input.keyboard!.addKeys('W,A,S,D') as ExploreScene['wasd'];
 
-    this.cameras.main.setBounds(0, 0, worldW, worldH);
-    this.cameras.main.startFollow(this.player, true, 0.14, 0.14);
-    this.cameras.main.setZoom(Math.min(1.5, Math.max(1.05, this.scale.width / worldW)));
+    // Stable framing: show the whole map when possible; no soft-follow jitter.
+    const cam = this.cameras.main;
+    cam.setBounds(0, 0, worldW, worldH);
+    cam.roundPixels = true;
+    const zoom = Math.min(1, this.scale.width / worldW, this.scale.height / worldH);
+    cam.setZoom(zoom);
+    cam.centerOn(worldW / 2, worldH / 2);
+    if (worldW * zoom > this.scale.width + 8 || worldH * zoom > this.scale.height + 8) {
+      cam.startFollow(this.player, true, 1, 1);
+      cam.setDeadzone(this.scale.width * 0.4, this.scale.height * 0.4);
+    }
 
     this.createHud(scene.episode, scene.title);
     this.createTouchPad();
@@ -155,6 +168,10 @@ export class ExploreScene extends Phaser.Scene {
 
     this.input.keyboard!.on('keydown-E', () => {
       void this.tryInteract();
+    });
+
+    this.input.on('pointerdown', () => {
+      this.game.canvas.focus();
     });
 
     this.scale.on('resize', this.layoutHud, this);
