@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { getPhaserBridge } from '../bridge';
+import { showTutorialTip } from '../tutorial';
 
 export class LaunchScene extends Phaser.Scene {
   constructor() {
@@ -17,6 +18,10 @@ export class LaunchScene extends Phaser.Scene {
       scene?.briefing ??
       bridge.getCase()?.intro ??
       'A train has arrived before it departed. The clocks disagree. Find out why.';
+    const venue =
+      episode === 3 || scene?.caseId.includes('museum')
+        ? 'MUSEUM OF TOMORROW'
+        : 'CHRONORAIL';
 
     const bg = this.add.image(width / 2, height / 2, 'sb-launch');
     const scale = Math.max(width / bg.width, height / bg.height);
@@ -57,7 +62,7 @@ export class LaunchScene extends Phaser.Scene {
       .setOrigin(0, 0);
 
     this.add
-      .text(24, 140, `CASE ${String(episode).padStart(3, '0')} / CHRONORAIL`, {
+      .text(24, 140, `CASE ${String(episode).padStart(3, '0')} / ${venue}`, {
         fontFamily: 'Segoe UI, sans-serif',
         fontSize: '18px',
         color: '#f0c75e',
@@ -125,5 +130,7 @@ export class LaunchScene extends Phaser.Scene {
       void bridge.postAction({ type: 'DISMISS_BRIEFING' });
       this.scene.start('Explore');
     });
+
+    showTutorialTip(this, 'launch');
   }
 }

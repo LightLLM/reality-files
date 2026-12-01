@@ -34,19 +34,33 @@ export class ReconstructScene extends Phaser.Scene {
 
     steps.forEach((line, index) => {
       const y = 90 + index * 58;
-      this.add.rectangle(24, y, width - 48, 48, 0x123040, 0.92).setOrigin(0, 0).setStrokeStyle(1, 0x2a4a5c);
-      this.add
+      const row = this.add
+        .rectangle(24, y, width - 48, 48, 0x123040, 0.92)
+        .setOrigin(0, 0)
+        .setStrokeStyle(1, 0x2a4a5c)
+        .setAlpha(0);
+      const label = this.add
         .text(40, y + 24, `${index + 1}.  ${line}`, {
           fontFamily: 'Segoe UI, sans-serif',
           fontSize: '14px',
           color: '#d7eef8',
           wordWrap: { width: width - 90 },
         })
-        .setOrigin(0, 0.5);
+        .setOrigin(0, 0.5)
+        .setAlpha(0);
+      this.tweens.add({
+        targets: [row, label],
+        alpha: 1,
+        duration: 280,
+        delay: 180 + index * 220,
+        ease: 'Sine.easeOut',
+      });
     });
 
-    primaryButton(this, width / 2, height - 40, 'See case result ▶', () => {
-      this.scene.start('CaseResult');
-    }, 240);
+    this.time.delayedCall(220 + steps.length * 220, () => {
+      primaryButton(this, width / 2, height - 40, 'See case result ▶', () => {
+        this.scene.start('CaseResult');
+      }, 240);
+    });
   }
 }
