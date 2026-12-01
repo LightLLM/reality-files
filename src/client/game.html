@@ -49,23 +49,24 @@
           </div>
 
           <div class="sim__practice" id="practice-bar">
-            <label class="sim__practice-label" for="practice-episode">Interactive practice</label>
+            <label class="sim__practice-label" for="practice-episode">Play any case (judges / practice)</label>
             <select id="practice-episode" class="sim__practice-select" aria-label="Load practice episode">
-              <option value="">Today’s case</option>
+              <option value="">Today’s live case</option>
               <option value="1">001 Shadows</option>
-              <option value="2">002 Train</option>
+              <option value="2" selected>002 Train (storyboard)</option>
               <option value="3">003 Museum</option>
               <option value="4">004 Room</option>
               <option value="5">005 Signal</option>
               <option value="6">006 Lighthouse</option>
               <option value="7">007 Clock</option>
             </select>
-            <button class="sim__btn" id="practice-load" type="button">Load</button>
+            <button class="sim__btn primary" id="practice-load" type="button">Load episode</button>
           </div>
 
           <div id="sim-root" class="sim" hidden>
             <p class="sim__objective" id="sim-objective"></p>
-            <div class="sim__canvas-wrap">
+            <div id="phaser-root" class="sim__phaser" aria-label="Phaser investigation"></div>
+            <div class="sim__canvas-wrap" id="canvas-fallback" hidden>
               <canvas id="sim-canvas" width="512" height="384" aria-label="Investigation scene"></canvas>
             </div>
             <div class="sim__controls">

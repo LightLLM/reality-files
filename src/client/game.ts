@@ -26,6 +26,9 @@ import type {
   SessionState,
 } from '../shared/types';
 import { createInvestigationEngine, type EngineHandle } from './game/engine';
+import { setPhaserBridge } from './phaser/bridge';
+import type { ParadoxGame } from './phaser/createGame';
+import { setPostDeductionOutcome } from './phaser/outcome';
 import { iconForKind, iconStyle } from './sprites';
 
 type ScreenId = 'board' | 'inspect' | 'deduce' | 'result' | 'archive';
@@ -76,6 +79,8 @@ const state: AppState = {
 };
 
 let engine: EngineHandle | null = null;
+let paradoxGame: ParadoxGame | null = null;
+const USE_PHASER = true;
 
 const topEpisode = document.getElementById('top-episode') as HTMLParagraphElement;
 const topTitle = document.getElementById('top-title') as HTMLHeadingElement;
@@ -127,6 +132,8 @@ const toastEl = document.getElementById('toast') as HTMLDivElement;
 const simRoot = document.getElementById('sim-root') as HTMLDivElement;
 const classicBoard = document.getElementById('classic-board') as HTMLDivElement;
 const simCanvas = document.getElementById('sim-canvas') as HTMLCanvasElement;
+const phaserRoot = document.getElementById('phaser-root') as HTMLDivElement;
+const canvasFallback = document.getElementById('canvas-fallback') as HTMLDivElement;
 const simObjective = document.getElementById('sim-objective') as HTMLParagraphElement;
 const simLog = document.getElementById('sim-log') as HTMLParagraphElement;
 const simStations = document.getElementById('sim-stations') as HTMLUListElement;
@@ -576,7 +583,10 @@ function mountSimulation(scene: PublicScene): void {
     button.type = 'button';
     button.textContent = `${station.label} — ${station.hint}`;
     button.addEventListener('click', () => {
-      if (station.kind === 'experiment') showExperimentPanel(scene.experimentPanel);
+      if (station.kind === 'experiment') {
+        showExperimentPanel(scene.experimentPanel);
+        paradoxGame?.scene.start('Experiment');
+      }
       void postAction({ type: 'INSPECT_STATION', stationId: station.id });
     });
     item.appendChild(button);
@@ -584,15 +594,66 @@ function mountSimulation(scene: PublicScene): void {
   }
 
   engine?.destroy();
-  engine = createInvestigationEngine(simCanvas, scene, {
-    onInteract: (station: PublicStation) => {
-      if (station.kind === 'experiment') showExperimentPanel(scene.experimentPanel);
-      void postAction({ type: 'INSPECT_STATION', stationId: station.id });
+  engine = null;
+
+  setPhaserBridge({
+    getScene: () => state.scene,
+    getSimulation: () => state.simulation,
+    getSession: () => state.session,
+    getCase: () => state.caseData,
+    getCommunity: () => state.community,
+    getMsUntilTomorrow: () => state.msUntilTomorrow,
+    postAction: (action) => postAction(action),
+    openDeduce: () => {
+      const inspected = state.session?.inspectedClueIds ?? [];
+      if (inspected.length >= 2) {
+        state.selectedClueIds = [inspected[0]!, inspected[1]!];
+      }
+      showScreen('deduce');
+      renderDeduce();
     },
-    onObjective: (text) => {
-      simObjective.textContent = text;
+    openArchive: () => {
+      showScreen('archive');
+      void loadArchive();
     },
+    openResult: () => {
+      void refreshResult().then(() => showScreen('result'));
+    },
+    startPostDeductionFlow: () => {
+      showScreen('board');
+      void import('./phaser/createGame').then(({ startPostDeductionScenes }) => {
+        startPostDeductionScenes(paradoxGame);
+      });
+    },
+    showToast: showLocalToast,
   });
+
+  if (USE_PHASER) {
+    canvasFallback.hidden = true;
+    phaserRoot.hidden = false;
+    void import('./phaser/createGame').then(({ createParadoxGame, destroyParadoxGame }) => {
+      destroyParadoxGame(paradoxGame);
+      paradoxGame = null;
+      phaserRoot.replaceChildren();
+      paradoxGame = createParadoxGame(phaserRoot);
+    });
+  } else {
+    phaserRoot.hidden = true;
+    canvasFallback.hidden = false;
+    void import('./phaser/createGame').then(({ destroyParadoxGame }) => {
+      destroyParadoxGame(paradoxGame);
+      paradoxGame = null;
+    });
+    engine = createInvestigationEngine(simCanvas, scene, {
+      onInteract: (station: PublicStation) => {
+        if (station.kind === 'experiment') showExperimentPanel(scene.experimentPanel);
+        void postAction({ type: 'INSPECT_STATION', stationId: station.id });
+      },
+      onObjective: (text) => {
+        simObjective.textContent = text;
+      },
+    });
+  }
 
   simInteract.onclick = () => {
     const first = scene.stations[0];
@@ -605,7 +666,6 @@ function mountSimulation(scene: PublicScene): void {
   };
   simDeduceBtn.onclick = () => {
     void postAction({ type: 'OPEN_DEDUCE' });
-    // Auto-select inspected clues into pin slots when possible
     const inspected = state.session?.inspectedClueIds ?? [];
     if (inspected.length >= 2) {
       state.selectedClueIds = [inspected[0]!, inspected[1]!];
@@ -710,7 +770,8 @@ async function bootstrap(): Promise<void> {
         if (sim.case) state.caseData = sim.case;
         boardIntro.textContent = sim.scene.briefing;
         mountSimulation(sim.scene);
-        if (sim.simulation.phase === 'briefing') {
+        // Keep briefing for Phaser Launch scene; HTML/canvas fallback dismisses below.
+        if (!USE_PHASER && sim.simulation.phase === 'briefing') {
           void postAction({ type: 'DISMISS_BRIEFING' });
         }
         simDeduceBtn.disabled = !sim.simulation.canDeduce;
@@ -734,6 +795,9 @@ async function bootstrap(): Promise<void> {
     showScreen('result');
   } else {
     showScreen('board');
+    if (USE_PHASER && state.scene) {
+      showLocalToast('Storyboard mode: Begin → Explore → Experiment → Deduce.');
+    }
   }
 }
 
@@ -858,7 +922,35 @@ submitDeduction.addEventListener('click', async () => {
 
     if (data.session.status !== 'active') {
       renderResult();
-      window.setTimeout(() => showScreen('result'), 500);
+      const hypothesisLabel =
+        state.caseData?.hypotheses.find((h) => h.id === state.selectedHypothesisId)?.label ?? null;
+      setPostDeductionOutcome({
+        correct: data.correct,
+        score: data.score,
+        breakdown: data.breakdown,
+        explanation: data.explanation,
+        reconstruction: data.reconstruction,
+        rejectedAlternatives: data.rejectedAlternatives,
+        shareText: data.shareText,
+        achievementsUnlocked: data.achievementsUnlocked,
+        hypothesisLabel,
+        communityBonusTitle: data.communityBonus?.title ?? null,
+        communityBonusDetail: data.communityBonus?.detail ?? data.communityBonus?.summary ?? null,
+        session: data.session,
+        community: data.community,
+        profile: data.profile,
+        caseData: state.caseData,
+        msUntilTomorrow: state.msUntilTomorrow,
+      });
+
+      if (USE_PHASER && paradoxGame) {
+        showScreen('board');
+        void import('./phaser/createGame').then(({ startPostDeductionScenes }) => {
+          startPostDeductionScenes(paradoxGame);
+        });
+      } else {
+        window.setTimeout(() => showScreen('result'), 500);
+      }
     } else {
       submitDeduction.disabled = false;
     }

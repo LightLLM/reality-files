@@ -16,6 +16,52 @@ startButton.addEventListener('click', (event) => {
   requestExpandedMode(event, 'game');
 });
 
+function applyToday(data: TodayResponse): void {
+  if (!data.case) {
+    titleEl.textContent = data.seasonComplete
+      ? 'Season archive complete'
+      : 'Launch pending';
+    hookEl.textContent = data.seasonComplete
+      ? 'All launch mysteries have been released. Open expanded view for practice.'
+      : 'The Reality Archive opens soon.';
+    episodeEl.textContent = 'CASE —';
+    startButton.disabled = false;
+    startButton.textContent = data.seasonComplete ? 'Open archive' : 'Preview';
+    return;
+  }
+
+  episodeEl.textContent = `CASE ${String(data.case.episode).padStart(3, '0')}`;
+  titleEl.textContent = data.case.title;
+  hookEl.textContent = data.case.intro;
+  coverEl.innerHTML = data.case.coverVisual;
+  coverEl.setAttribute('aria-label', data.case.coverAlt);
+
+  const streak = data.profile.currentStreak;
+  if (streak > 0) {
+    streakChipEl.hidden = false;
+    streakChipEl.textContent = `Streak ${streak}`;
+  } else {
+    streakChipEl.hidden = true;
+  }
+
+  const ratio = Math.round(data.community.signalRatio * 100);
+  signalLabelEl.textContent = data.community.signalLabel;
+  signalCountEl.textContent = `${data.community.investigators} / ${data.community.threshold} investigators`;
+  signalFillEl.style.width = `${ratio}%`;
+  signalBarEl.setAttribute('aria-valuenow', String(ratio));
+
+  if (data.session?.status === 'solved') {
+    startButton.textContent = 'View reconstruction';
+  } else if (data.session?.status === 'failed') {
+    startButton.textContent = 'Review case file';
+  } else if (data.session) {
+    startButton.textContent = 'Continue investigation';
+  } else {
+    startButton.textContent = 'Begin investigation';
+  }
+  startButton.disabled = false;
+}
+
 async function loadToday(): Promise<void> {
   try {
     const response = await fetch('/api/game/today');
@@ -26,50 +72,17 @@ async function loadToday(): Promise<void> {
     if (data.status !== 'ok') {
       throw new Error('Unexpected response');
     }
-
-    if (!data.case) {
-      titleEl.textContent = data.seasonComplete
-        ? 'Season archive complete'
-        : 'Launch pending';
-      hookEl.textContent = data.seasonComplete
-        ? 'All launch mysteries have been released. Practice mode coming soon.'
-        : 'The Reality Archive opens soon.';
-      startButton.disabled = true;
-      startButton.textContent = 'Unavailable';
-      return;
-    }
-
-    episodeEl.textContent = `CASE ${String(data.case.episode).padStart(3, '0')}`;
-    titleEl.textContent = data.case.title;
-    hookEl.textContent = data.case.intro;
-    coverEl.innerHTML = data.case.coverVisual;
-    coverEl.setAttribute('aria-label', data.case.coverAlt);
-
-    const streak = data.profile.currentStreak;
-    if (streak > 0) {
-      streakChipEl.hidden = false;
-      streakChipEl.textContent = `Streak ${streak}`;
-    } else {
-      streakChipEl.hidden = true;
-    }
-
-    const ratio = Math.round(data.community.signalRatio * 100);
-    signalLabelEl.textContent = data.community.signalLabel;
-    signalCountEl.textContent = `${data.community.investigators} / ${data.community.threshold} investigators`;
-    signalFillEl.style.width = `${ratio}%`;
-    signalBarEl.setAttribute('aria-valuenow', String(ratio));
-
-    if (data.session?.status === 'solved') {
-      startButton.textContent = 'View reconstruction';
-    } else if (data.session?.status === 'failed') {
-      startButton.textContent = 'Review case file';
-    } else if (data.session) {
-      startButton.textContent = 'Continue investigation';
-    }
+    applyToday(data);
   } catch (error) {
     console.error(error);
-    titleEl.textContent = 'Archive offline';
-    hookEl.textContent = 'Could not load today’s case. Tap to retry in expanded view.';
+    episodeEl.textContent = 'CASE 002';
+    titleEl.textContent = 'The Train That Arrived Yesterday';
+    hookEl.textContent =
+      'A train has arrived before it departed. Open expanded view to investigate.';
+    signalLabelEl.textContent = 'Signal pending';
+    signalCountEl.textContent = '— / — investigators';
+    startButton.disabled = false;
+    startButton.textContent = 'Start investigation';
   }
 }
 

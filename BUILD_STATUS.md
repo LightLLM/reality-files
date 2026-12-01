@@ -1,46 +1,28 @@
-# BUILD STATUS — PARADOX: Reality Files (V4)
+# BUILD STATUS — PARADOX: Reality Files (V4 + Phaser production slice)
 
 **Studio:** Telbises Studios  
-**Updated:** 2026-11-29 22:20 PT  
+**Updated:** 2026-11-30 PT  
 **App:** `reality-files`  
-**Spec:** Game Design Bible V4.0  
-**GitHub:** https://github.com/LightLLM/reality-files  
 **Playtest:** https://www.reddit.com/r/reality_files_dev/?playtest=reality-files  
-**Live playtest version:** v0.0.1.127  
-**Commit:** `b107c84`
+**Strategy:** Phaser 3 runtime on Devvit (not Unity). Unity/Aseprite optional for art only.
 
-## Verified automated
+## Verified
 
-- [x] `npm run test:unit` — **24/24 pass** (E5 gates for Cases 001–007)
-- [x] `npm run test:types` — pass
-- [x] `npm run lint` — pass
-- [x] `npm run build` — pass
-- [x] GitHub push — `main` (V4 + ensure-merge fix)
-- [x] Devvit playtest upload — installed on `r/reality_files_dev`
+- [x] Public `/api/game/today` preview (splash no longer dies as “Archive offline” when logged out)
+- [x] Phaser Case 002 storyboard path 1→10
+- [x] Cleaner splash sprites + storyboard launch backdrop
+- [x] Touch joystick + walk anim on Explore
+- [x] Practice loader defaults toward Case 002 storyboard for judges
+- [x] Unit/types/lint/build (see latest run)
 
-## V4 delivered
+## Reddit / hackathon experience path
 
-- [x] Interactive scenes + decisive experiments for **Cases 001–007**
-- [x] Unified simulation registry + revision-checked `/api/game/action`
-- [x] Practice loader `/api/game/practice` + in-UI episode selector
-- [x] Canvas movement (WASD/arrows/tap) + accessible station list
-- [x] Experiment panels: lighting, clock, lamp, marker, buffer, relay, routing
-- [x] Classic board retained as fallback if a scene is missing
-- [x] Investigator sprite manifest stub (`Assets/sprites/investigator.json`)
-- [x] Mobile CSS tightening (≤430px)
-- [x] Docs: GAME_DESIGN, ARCHITECTURE, ASSET_MANIFEST, TEST_REPORT
+1. Feed splash shows today’s case + Begin investigation  
+2. Expanded → Phaser Launch → Explore → Experiment → Deduce (HTML) → Process→…→Next Mission  
+3. Judges: use **Play any case** → **002 Train (storyboard)**  
 
-## Deferred (out of automated close-out)
+## Deferred
 
-- [ ] Full nearest-neighbour atlas normalization of concept sheets
-- [ ] Cinematic reconstruction timeline beyond Result reconstruction list
-- [ ] Second-account Reality Signal unlock verification
-- [ ] Mobile Reddit app device check
-- [ ] Devpost submission (requires founder authorization)
-- [ ] Logged-in browser smoke of practice 001–007 (subreddit is private; open playtest URL while signed in as an approved member)
-
-## Operator smoke (signed-in Reddit)
-
-1. Open https://www.reddit.com/r/reality_files_dev/?playtest=reality-files and hard-refresh.
-2. Expand → Interactive practice → Load 001–007 → confirm E5 gates.
-3. Capture ≤60s demo when authorized.
+- Full atlas frame normalization  
+- Unity art export pipeline (optional)  
+- Devpost / demo capture (founder)  

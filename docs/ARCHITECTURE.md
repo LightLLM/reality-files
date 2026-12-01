@@ -3,14 +3,16 @@
 ## Stack
 
 - Devvit Web 0.15.6 (Hono + Vite + Redis)
-- Client: Canvas 2D investigation engine + accessible HTML overlays
+- Client: **Phaser 3** storyboard progression (Launch→Explore→Experiment) + HTML Deduce/Result/Archive
+- Fallback: Canvas 2D engine (`USE_PHASER = false`)
 - Server: authoritative evidence reducers, scoring, community credits
+- See `docs/PHASER_PROGRESSION.md`
 
 ## Boundaries
 
 | Layer | Owns |
 | --- | --- |
-| Client engine | Movement, rendering, local animation, input |
+| Phaser client | Storyboard scenes, movement, experiment UI chrome |
 | Client overlays | Notebook/deduce/result, accessible station list |
 | Server simulation | Valid experiments, observation awards, revision checks |
 | Server deduction | Hypothesis + evidence pair scoring (V3-compatible) |

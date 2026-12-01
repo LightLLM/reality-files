@@ -45,11 +45,11 @@ body {
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(180deg, rgba(7, 11, 22, 0.15) 0%, rgba(7, 11, 22, 0.92) 78%),
-    url("/sprites/bg-skyline.png") center top / cover no-repeat,
+    linear-gradient(180deg, rgba(4, 16, 24, 0.35) 0%, rgba(4, 16, 24, 0.92) 82%),
+    url("/storyboard/01-launch.jpg") center 30% / cover no-repeat,
     radial-gradient(ellipse at 20% 0%, rgba(45, 212, 191, 0.16), transparent 45%),
     var(--bg);
-  image-rendering: var(--pixel);
+  image-rendering: auto;
 }
 
 .splash__brand {
@@ -83,9 +83,13 @@ body {
   position: absolute;
   left: 6px;
   bottom: 4px;
-  width: 72px;
-  height: 72px;
-  background: url("/sprites/hero-bust.png") left top / 180% auto no-repeat;
+  width: 76px;
+  height: 76px;
+  border-radius: 8px;
+  border: 1px solid rgba(61, 214, 198, 0.55);
+  background:
+    #041018
+    url("/sprites/investigator-bust.png") center / cover no-repeat;
   image-rendering: var(--pixel);
   filter: drop-shadow(0 0 8px rgba(45, 212, 191, 0.35));
   z-index: 2;
@@ -93,14 +97,15 @@ body {
 
 .splash__actor {
   position: absolute;
-  right: 10px;
-  bottom: 2px;
-  width: 70px;
-  height: 88px;
-  background: url("/sprites/idle-strip.png") 0 0 / 400% 100% no-repeat;
+  right: 12px;
+  bottom: 6px;
+  width: 48px;
+  height: 48px;
+  background: url("/sprites/investigator-walk.png") 0 0 / 400% 100% no-repeat;
   image-rendering: var(--pixel);
-  animation: hero-walk 0.7s steps(4) infinite;
+  animation: hero-walk 0.55s steps(4) infinite;
   z-index: 2;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.45));
 }
 
 .splash__art {

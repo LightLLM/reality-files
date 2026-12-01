@@ -273,6 +273,20 @@ body {
   font-size: 12px;
 }
 
+.sim__phaser {
+  width: 100%;
+  min-height: 280px;
+  border: 2px solid rgba(56, 189, 248, 0.45);
+  background: #041018;
+  overflow: hidden;
+}
+
+.sim__phaser canvas {
+  display: block;
+  margin: 0 auto;
+  image-rendering: pixelated;
+}
+
 .sim__canvas-wrap {
   display: flex;
   justify-content: center;

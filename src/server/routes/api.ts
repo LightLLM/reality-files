@@ -30,6 +30,8 @@ import {
   submitDeduction,
   updatePinnedEvidence,
 } from '../game/service.js';
+import { getPublicTodayPreview } from '../game/publicToday.js';
+import { context } from '@devvit/web/server';
 import { loadPlayerProfile } from '../persistence/player.js';
 import { loadSession } from '../game/session.js';
 import { getPrivateCaseById } from '../content/library.js';
@@ -45,10 +47,9 @@ export const api = new Hono();
 api.get('/game/today', async (c) => {
   const identity = await resolveIdentity();
   if (!identity) {
-    return c.json<ErrorResponse>(
-      { status: 'error', message: 'Reddit identity required.' },
-      401
-    );
+    // Splash must still render today’s case for feed viewers / judges.
+    const preview = await getPublicTodayPreview(context.subredditId);
+    return c.json<TodayResponse>({ status: 'ok', ...preview });
   }
 
   const payload = await getTodayPayload(identity);
