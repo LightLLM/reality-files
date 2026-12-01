@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import type { PublicStation } from '../../../shared/simulation';
 import { getPhaserBridge } from '../bridge';
-import { showTutorialTip } from '../tutorial';
+import { beatSeen, showTutorialTip, tutorialDone } from '../tutorial';
 
 type StationVisual = PublicStation & {
   zone: Phaser.GameObjects.Zone;
@@ -305,8 +305,12 @@ export class ExploreScene extends Phaser.Scene {
       btn.on('pointerdown', () => {
         if (label === 'Interact') void this.tryInteract();
         if (label === 'Deduce') {
-          showTutorialTip(this, 'deduce');
-          getPhaserBridge().openDeduce();
+          const open = () => getPhaserBridge().openDeduce();
+          if (tutorialDone() || beatSeen('deduce')) {
+            open();
+          } else {
+            showTutorialTip(this, 'deduce', { onContinue: open });
+          }
         }
         if (label === 'Archive') getPhaserBridge().openArchive();
         if (label === 'Evidence') {
