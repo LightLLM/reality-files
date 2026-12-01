@@ -11,6 +11,7 @@ export class BootScene extends Phaser.Scene {
     this.load.image('sb-explore-station', '/tiles/chrono-station-bg.jpg');
     this.load.image('sb-explore-museum', '/tiles/museum-explore.png');
     this.load.image('sb-experiment', '/storyboard/03-experiment.jpg');
+    this.load.image('sb-experiment-lab', '/tiles/experiment-lab-bg.jpg');
     this.load.image('sb-deduce', '/storyboard/04-deduce.jpg');
     this.load.image('sb-archive', '/storyboard/05-archive.jpg');
     this.load.image('sb-process', '/storyboard/06-process.jpg');
@@ -38,6 +39,7 @@ export class BootScene extends Phaser.Scene {
       frameHeight: 64,
     });
     this.load.image('investigator-bust', '/sprites/investigator-bust.png');
+    this.load.image('investigator-back', '/sprites/investigator-back.png');
   }
 
   create(): void {
