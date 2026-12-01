@@ -110,12 +110,17 @@ export class LaunchScene extends Phaser.Scene {
       })
       .setOrigin(0, 0.5);
 
+    const startInvestigation = () => {
+      void bridge.postAction({ type: 'DISMISS_BRIEFING' });
+      this.scene.start('Explore');
+    };
+
     const button = this.add
       .rectangle(width / 2, height - 44, 280, 48, 0x1ec8b8, 1)
       .setStrokeStyle(2, 0xa8fff4)
       .setInteractive({ useHandCursor: true });
 
-    this.add
+    const buttonLabel = this.add
       .text(width / 2, height - 44, '▶  BEGIN INVESTIGATION', {
         fontFamily: 'Segoe UI, sans-serif',
         fontSize: '16px',
@@ -126,11 +131,21 @@ export class LaunchScene extends Phaser.Scene {
 
     button.on('pointerover', () => button.setFillStyle(0x3ad8c8));
     button.on('pointerout', () => button.setFillStyle(0x1ec8b8));
-    button.on('pointerdown', () => {
-      void bridge.postAction({ type: 'DISMISS_BRIEFING' });
-      this.scene.start('Explore');
+    button.on('pointerdown', startInvestigation);
+
+    // Keep begin button visible under the coach; pulse it for returning players.
+    this.tweens.add({
+      targets: [button, buttonLabel],
+      scaleX: 1.03,
+      scaleY: 1.03,
+      duration: 600,
+      yoyo: true,
+      repeat: 2,
     });
 
-    showTutorialTip(this, 'launch');
+    // First-time coach; Continue starts Explore (next screen).
+    showTutorialTip(this, 'launch', {
+      onContinue: startInvestigation,
+    });
   }
 }

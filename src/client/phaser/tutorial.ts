@@ -1,14 +1,41 @@
 import Phaser from 'phaser';
 
-const STORAGE_KEY = 'reality-files-phaser-coach-v1';
+const STORAGE_KEY = 'reality-files-phaser-coach-v2';
 
 export type TutorialBeat = 'launch' | 'explore' | 'experiment' | 'deduce';
 
-const BEATS: Record<TutorialBeat, string> = {
-  launch: 'Begin the case. Walk the scene, inspect stations, then run the decisive experiment.',
-  explore: 'Move with WASD / pad. Press E or Interact when near a glowing station.',
-  experiment: 'Run both compares, then Record. Deduction unlocks after the decisive evidence.',
-  deduce: 'Pin two clues that fit one explanation, pick a hypothesis, submit (3 attempts).',
+type BeatCopy = {
+  step: string;
+  title: string;
+  body: string;
+  action: string;
+};
+
+const BEATS: Record<TutorialBeat, BeatCopy> = {
+  launch: {
+    step: '1 / 4',
+    title: 'How to play',
+    body: 'Walk the scene → inspect stations → run the experiment → connect two clues and submit your explanation (3 attempts).',
+    action: 'Next: start investigation',
+  },
+  explore: {
+    step: '2 / 4',
+    title: 'Move & inspect',
+    body: 'WASD or the left pad to walk. Get close to a glowing station, then press E or tap Interact.',
+    action: 'Got it — explore',
+  },
+  experiment: {
+    step: '3 / 4',
+    title: 'Run both compares',
+    body: 'Switch modes (Faulty/Reference or Linked/Isolated), tap Record for each. That unlocks the decisive evidence.',
+    action: 'Got it — run experiment',
+  },
+  deduce: {
+    step: '4 / 4',
+    title: 'Make the call',
+    body: 'Pin two clues that support one explanation, pick a hypothesis, then Submit. You have 3 attempts.',
+    action: 'Got it — deduce',
+  },
 };
 
 export function tutorialDone(): boolean {
@@ -43,11 +70,15 @@ export function markBeatSeen(beat: TutorialBeat): void {
   }
 }
 
-/** Short contextual tip; auto-dismisses. Skipped if tutorial already finished. */
+/** First-time coach card with step label, instruction, continue + skip. */
 export function showTutorialTip(
   scene: Phaser.Scene,
   beat: TutorialBeat,
-  options?: { force?: boolean; onDismiss?: () => void }
+  options?: {
+    force?: boolean;
+    onContinue?: () => void;
+    onDismiss?: () => void;
+  }
 ): void {
   if (!options?.force && (tutorialDone() || beatSeen(beat))) {
     options?.onDismiss?.();
@@ -55,42 +86,102 @@ export function showTutorialTip(
   }
 
   const { width, height } = scene.scale;
-  const root = scene.add.container(0, 0).setDepth(40).setScrollFactor(0);
+  const copy = BEATS[beat];
+  const panelW = Math.min(width - 28, 560);
+  const panelH = beat === 'launch' ? 168 : 132;
+  const cx = width / 2;
+  const cy = height - panelH / 2 - 16;
+
+  const root = scene.add.container(0, 0).setDepth(50).setScrollFactor(0);
+
+  const dim = scene.add
+    .rectangle(width / 2, height / 2, width, height, 0x02080e, beat === 'launch' ? 0.35 : 0.18)
+    .setInteractive();
 
   const panel = scene.add
-    .rectangle(width / 2, height - 88, Math.min(width - 24, 520), 56, 0x041018, 0.92)
+    .rectangle(cx, cy, panelW, panelH, 0x041018, 0.96)
     .setStrokeStyle(2, 0x3dd6c6);
-  const text = scene.add
-    .text(width / 2 - 40, height - 88, BEATS[beat], {
-      fontFamily: 'Segoe UI, sans-serif',
-      fontSize: '13px',
-      color: '#e8f7ff',
-      wordWrap: { width: Math.min(width - 120, 400) },
-    })
-    .setOrigin(0.5);
 
-  const dismiss = () => {
+  const step = scene.add
+    .text(cx - panelW / 2 + 16, cy - panelH / 2 + 12, `TUTORIAL  ${copy.step}`, {
+      fontFamily: 'Segoe UI, sans-serif',
+      fontSize: '12px',
+      color: '#7fd9ff',
+    })
+    .setOrigin(0, 0);
+
+  const title = scene.add
+    .text(cx - panelW / 2 + 16, cy - panelH / 2 + 32, copy.title, {
+      fontFamily: 'Segoe UI, sans-serif',
+      fontSize: '18px',
+      fontStyle: 'bold',
+      color: '#e8f7ff',
+    })
+    .setOrigin(0, 0);
+
+  const body = scene.add
+    .text(cx - panelW / 2 + 16, cy - panelH / 2 + 58, copy.body, {
+      fontFamily: 'Segoe UI, sans-serif',
+      fontSize: '14px',
+      color: '#c7dceb',
+      wordWrap: { width: panelW - 32 },
+    })
+    .setOrigin(0, 0);
+
+  const finishBeat = (advance: boolean) => {
     markBeatSeen(beat);
     if (beat === 'deduce') markTutorialDone();
     root.destroy(true);
+    if (advance) options?.onContinue?.();
     options?.onDismiss?.();
   };
 
   const skip = scene.add
-    .text(width / 2 + Math.min(width - 24, 520) / 2 - 28, height - 88, 'OK', {
+    .text(cx - panelW / 2 + 16, cy + panelH / 2 - 22, 'Skip tutorial', {
+      fontFamily: 'Segoe UI, sans-serif',
+      fontSize: '12px',
+      color: '#9ec9da',
+    })
+    .setOrigin(0, 0.5)
+    .setInteractive({ useHandCursor: true });
+  skip.on('pointerdown', () => {
+    markTutorialDone();
+    finishBeat(false);
+  });
+
+  const continueBtn = scene.add
+    .rectangle(cx + panelW / 2 - 110, cy + panelH / 2 - 22, 200, 36, 0x1ec8b8)
+    .setStrokeStyle(2, 0xa8fff4)
+    .setInteractive({ useHandCursor: true });
+  const continueLabel = scene.add
+    .text(cx + panelW / 2 - 110, cy + panelH / 2 - 22, copy.action, {
       fontFamily: 'Segoe UI, sans-serif',
       fontSize: '13px',
       fontStyle: 'bold',
       color: '#042028',
-      backgroundColor: '#3dd6c6',
-      padding: { x: 10, y: 6 },
     })
-    .setOrigin(0.5)
-    .setInteractive({ useHandCursor: true });
-  skip.on('pointerdown', dismiss);
+    .setOrigin(0.5);
 
-  root.add([panel, text, skip]);
-  scene.time.delayedCall(6500, () => {
-    if (root.active) dismiss();
+  continueBtn.on('pointerover', () => continueBtn.setFillStyle(0x3ad8c8));
+  continueBtn.on('pointerout', () => continueBtn.setFillStyle(0x1ec8b8));
+  continueBtn.on('pointerdown', () => finishBeat(true));
+
+  // Soft pulse so the continue CTA is obvious
+  scene.tweens.add({
+    targets: continueBtn,
+    scaleX: 1.04,
+    scaleY: 1.04,
+    duration: 520,
+    yoyo: true,
+    repeat: 3,
   });
+
+  root.add([dim, panel, step, title, body, skip, continueBtn, continueLabel]);
+
+  // Auto-advance only after players have had time to read (not interruptive on launch)
+  if (beat !== 'launch') {
+    scene.time.delayedCall(14000, () => {
+      if (root.active) finishBeat(false);
+    });
+  }
 }

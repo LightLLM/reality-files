@@ -5,7 +5,7 @@ import type {
   ExperimentPanel,
 } from '../../../shared/simulation';
 import { getPhaserBridge } from '../bridge';
-import { showTutorialTip } from '../tutorial';
+import { beatSeen, showTutorialTip, tutorialDone } from '../tutorial';
 
 export class ExperimentScene extends Phaser.Scene {
   private status!: Phaser.GameObjects.Text;
@@ -55,7 +55,11 @@ export class ExperimentScene extends Phaser.Scene {
     else if (panel === 'lamp') this.addLampControls();
     else this.addGenericNote(panel);
 
-    showTutorialTip(this, 'experiment');
+    showTutorialTip(this, 'experiment', {
+      onContinue: () => {
+        bridge.showToast('Record both compare modes to unlock Deduce.');
+      },
+    });
 
     const back = this.add
       .rectangle(90, height - 36, 140, 40, 0x163344)
@@ -83,9 +87,15 @@ export class ExperimentScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
     deduce.on('pointerdown', () => {
-      showTutorialTip(this, 'deduce');
-      void bridge.postAction({ type: 'OPEN_DEDUCE' });
-      bridge.openDeduce();
+      const openDeduce = () => {
+        void bridge.postAction({ type: 'OPEN_DEDUCE' });
+        bridge.openDeduce();
+      };
+      if (tutorialDone() || beatSeen('deduce')) {
+        openDeduce();
+        return;
+      }
+      showTutorialTip(this, 'deduce', { onContinue: openDeduce });
     });
 
     this.refreshStatus();

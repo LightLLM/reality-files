@@ -164,7 +164,11 @@ export class ExploreScene extends Phaser.Scene {
     this.createHud(scene.episode, scene.title);
     this.createTouchPad();
     this.refreshHud();
-    showTutorialTip(this, 'explore');
+    showTutorialTip(this, 'explore', {
+      onContinue: () => {
+        getPhaserBridge().showToast('Walk to a glowing station, then press E.');
+      },
+    });
 
     this.input.keyboard!.on('keydown-E', () => {
       void this.tryInteract();
