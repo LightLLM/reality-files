@@ -8,6 +8,7 @@ export class BootScene extends Phaser.Scene {
   preload(): void {
     this.load.image('sb-launch', '/storyboard/01-launch.jpg');
     this.load.image('sb-explore', '/storyboard/02-explore.jpg');
+    this.load.image('sb-explore-station', '/tiles/chrono-station-bg.jpg');
     this.load.image('sb-explore-museum', '/tiles/museum-explore.png');
     this.load.image('sb-experiment', '/storyboard/03-experiment.jpg');
     this.load.image('sb-deduce', '/storyboard/04-deduce.jpg');
@@ -31,9 +32,10 @@ export class BootScene extends Phaser.Scene {
     this.load.image('prop-lamp', '/tiles/prop-lamp.png');
     this.load.image('prop-clock', '/tiles/prop-clock.png');
 
+    // Packed walk cycle: 4 frames × 48×64 (red-scarf investigator)
     this.load.spritesheet('investigator-walk', '/sprites/investigator-walk.png', {
-      frameWidth: 32,
-      frameHeight: 48,
+      frameWidth: 48,
+      frameHeight: 64,
     });
     this.load.image('investigator-bust', '/sprites/investigator-bust.png');
   }
