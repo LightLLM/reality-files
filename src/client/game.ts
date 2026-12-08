@@ -605,22 +605,34 @@ function mountSimulation(scene: PublicScene): void {
   simRoot.hidden = false;
   classicBoard.hidden = true;
   coachEl.hidden = true;
-  showExperimentPanel(scene.experimentPanel);
+  // Returning daily players: suppress Phaser launch coach so the board stays clean.
+  if ((state.profile?.currentStreak ?? 0) > 0) {
+    try {
+      window.localStorage.setItem('reality-files-phaser-coach-v2', '1');
+      window.localStorage.setItem('reality-files-phaser-coach-v2:launch', '1');
+    } catch {
+      // ignore
+    }
+  }
+  // Phaser owns interaction; keep HTML experiment chrome collapsed until needed.
+  showExperimentPanel(USE_PHASER ? null : scene.experimentPanel);
   simStations.innerHTML = '';
-  for (const station of scene.stations) {
-    const item = document.createElement('li');
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = `${station.label} — ${station.hint}`;
-    button.addEventListener('click', () => {
-      if (station.kind === 'experiment') {
-        showExperimentPanel(scene.experimentPanel);
-        paradoxGame?.scene.start('Experiment');
-      }
-      void postAction({ type: 'INSPECT_STATION', stationId: station.id });
-    });
-    item.appendChild(button);
-    simStations.appendChild(item);
+  simStations.hidden = USE_PHASER;
+  if (!USE_PHASER) {
+    for (const station of scene.stations) {
+      const item = document.createElement('li');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = `${station.label} — ${station.hint}`;
+      button.addEventListener('click', () => {
+        if (station.kind === 'experiment') {
+          showExperimentPanel(scene.experimentPanel);
+        }
+        void postAction({ type: 'INSPECT_STATION', stationId: station.id });
+      });
+      item.appendChild(button);
+      simStations.appendChild(item);
+    }
   }
 
   engine?.destroy();
@@ -688,6 +700,7 @@ function mountSimulation(scene: PublicScene): void {
     void import('./phaser/createGame').then(({ createParadoxGame, destroyParadoxGame }) => {
       destroyParadoxGame(paradoxGame);
       paradoxGame = null;
+      // Drop any orphaned canvases so Case art never stacks.
       phaserRoot.replaceChildren();
       paradoxGame = createParadoxGame(phaserRoot);
       phaserRoot.scrollIntoView({ block: 'nearest', behavior: 'smooth' });

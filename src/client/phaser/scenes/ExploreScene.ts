@@ -38,6 +38,10 @@ export class ExploreScene extends Phaser.Scene {
   }
 
   create(): void {
+    for (const other of this.scene.manager.getScenes(true)) {
+      if (other !== this) this.scene.stop(other.scene.key);
+    }
+
     const bridge = getPhaserBridge();
     const scene = bridge.getScene();
     if (!scene) {

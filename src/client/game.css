@@ -50,7 +50,12 @@ body {
 }
 
 .app.is-playing .sim__practice {
-  margin-bottom: 8px;
+  margin-bottom: 6px;
+  gap: 6px;
+}
+
+.app.is-playing .sim__practice-label {
+  display: none;
 }
 
 .app.is-playing .topbar {
@@ -59,6 +64,12 @@ body {
 
 .app.is-playing .tabs {
   margin-bottom: 8px;
+}
+
+.app.is-playing .sim__phaser {
+  min-height: 260px;
+  max-height: min(70vh, 560px);
+  aspect-ratio: 16 / 9;
 }
 
 .topbar {
@@ -352,13 +363,23 @@ body {
   outline: none;
 }
 
-.app.is-playing .sim__stations {
-  max-height: 120px;
-  overflow: auto;
+.app.is-playing .sim__stations[hidden],
+.app.is-playing .sim__stations:empty {
+  display: none;
+}
+
+.app.is-playing .sim__phaser {
+  margin-bottom: 8px;
+  box-shadow: inset 0 0 0 1px rgba(61, 214, 198, 0.2);
 }
 
 .app.is-playing .sim__chamber:not([hidden]) {
   margin-top: 6px;
+}
+
+/* Keep HTML chrome tight under Phaser so boards don't feel stacked. */
+.app.is-playing .sim__log:empty {
+  display: none;
 }
 
 .sim__canvas-wrap {

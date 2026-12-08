@@ -87,14 +87,27 @@ export function destroyParadoxGame(game: ParadoxGame | null): void {
     window.removeEventListener('resize', refresh);
     resizeHandlers.delete(game);
   }
+  try {
+    const active = game.scene.getScenes(true);
+    for (const scene of active) {
+      game.scene.stop(scene.scene.key);
+    }
+  } catch {
+    // Game may already be tearing down.
+  }
   game.destroy(true);
 }
 
-export function startPostDeductionScenes(game: ParadoxGame | null): void {
+/** Stop every running scene, then start a clean single scene. */
+export function startExclusiveScene(game: ParadoxGame | null, key: string): void {
   if (!game) return;
   const active = game.scene.getScenes(true);
   for (const scene of active) {
     game.scene.stop(scene.scene.key);
   }
-  game.scene.start('Process');
+  game.scene.start(key);
+}
+
+export function startPostDeductionScenes(game: ParadoxGame | null): void {
+  startExclusiveScene(game, 'Process');
 }

@@ -90,7 +90,9 @@ export function showTutorialTip(
   const panelW = Math.min(width - 28, 560);
   const panelH = beat === 'launch' ? 168 : 132;
   const cx = width / 2;
-  const cy = height - panelH / 2 - 16;
+  // Keep launch coach centered so it never covers BEGIN INVESTIGATION.
+  const cy =
+    beat === 'launch' ? Math.min(height * 0.46, height - panelH / 2 - 72) : height - panelH / 2 - 16;
 
   const root = scene.add.container(0, 0).setDepth(50).setScrollFactor(0);
 
@@ -102,11 +104,13 @@ export function showTutorialTip(
     .rectangle(cx, cy, panelW, panelH, 0x041018, 0.96)
     .setStrokeStyle(2, 0x3dd6c6);
 
+  const crisp = Math.max(2, Math.round(window.devicePixelRatio || 2));
   const step = scene.add
     .text(cx - panelW / 2 + 16, cy - panelH / 2 + 12, `TUTORIAL  ${copy.step}`, {
       fontFamily: 'Segoe UI, sans-serif',
       fontSize: '12px',
       color: '#7fd9ff',
+      resolution: crisp,
     })
     .setOrigin(0, 0);
 
@@ -116,6 +120,7 @@ export function showTutorialTip(
       fontSize: '18px',
       fontStyle: 'bold',
       color: '#e8f7ff',
+      resolution: crisp,
     })
     .setOrigin(0, 0);
 
@@ -125,6 +130,7 @@ export function showTutorialTip(
       fontSize: '14px',
       color: '#c7dceb',
       wordWrap: { width: panelW - 32 },
+      resolution: crisp,
     })
     .setOrigin(0, 0);
 
@@ -141,6 +147,7 @@ export function showTutorialTip(
       fontFamily: 'Segoe UI, sans-serif',
       fontSize: '12px',
       color: '#9ec9da',
+      resolution: crisp,
     })
     .setOrigin(0, 0.5)
     .setInteractive({ useHandCursor: true });
@@ -159,6 +166,7 @@ export function showTutorialTip(
       fontSize: '13px',
       fontStyle: 'bold',
       color: '#042028',
+      resolution: crisp,
     })
     .setOrigin(0.5);
 
